@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { MessageSquare, Sparkles } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import Link from "next/link";
 import type { StoreProduct } from "@/lib/commerce";
 import { quoteCopy, type QuoteLocale } from "@/lib/quotes/copy";
@@ -18,10 +18,7 @@ import { saveQuoteSession } from "@/lib/quotes/client-sessions";
 import {
   InternationalQuotePromo,
   internationalQuoteCtaClassName,
-  internationalQuoteSecondaryCtaClassName,
 } from "@/components/quotes/InternationalQuotePromo";
-
-type RequestKind = "shipping" | "custom";
 
 export function ProductQuotePanel({
   product,
@@ -32,7 +29,6 @@ export function ProductQuotePanel({
 }) {
   const t = quoteCopy[locale];
   const [open, setOpen] = useState(false);
-  const [requestKind, setRequestKind] = useState<RequestKind>("shipping");
   const [step, setStep] = useState<"intro" | "chat">("intro");
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -50,16 +46,14 @@ export function ProductQuotePanel({
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const startInFlightRef = useRef(false);
 
-  const openDialog = (kind: RequestKind) => {
-    setRequestKind(kind);
+  const openDialog = () => {
     setStep("intro");
     setError(null);
     setOpen(true);
   };
 
-  const dialogTitle = requestKind === "custom" ? t.dialogCustomTitle : t.dialogShippingTitle;
-  const dialogDescription =
-    requestKind === "custom" ? t.dialogCustomDescription : t.dialogShippingDescription;
+  const dialogTitle = t.dialogShippingTitle;
+  const dialogDescription = t.dialogShippingDescription;
 
   const startChat = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -79,16 +73,14 @@ export function ProductQuotePanel({
         customerEmail: email,
         customerName: fullName,
         locale,
-        requestKind,
+        requestKind: "shipping",
       };
-      if (requestKind === "shipping") {
-        payload.country = intake.country;
+      payload.country = intake.country;
         payload.city = intake.city;
         payload.postalCode = intake.postalCode;
         payload.quantity = Number(intake.quantity);
         payload.phone = intake.phone;
-        payload.notes = intake.notes;
-      }
+      payload.notes = intake.notes;
       const response = await fetch("/api/quotes/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -122,24 +114,14 @@ export function ProductQuotePanel({
 
   return (
     <InternationalQuotePromo locale={locale}>
-      <div className="grid gap-2">
-        <button
-          className={internationalQuoteCtaClassName()}
-          type="button"
-          onClick={() => openDialog("shipping")}
-        >
-          <MessageSquare size={16} />
-          {t.shippingQuoteCta}
-        </button>
-        <button
-          className={internationalQuoteSecondaryCtaClassName()}
-          type="button"
-          onClick={() => openDialog("custom")}
-        >
-          <Sparkles size={16} />
-          {t.customOrderCta}
-        </button>
-      </div>
+      <button
+        className={internationalQuoteCtaClassName()}
+        type="button"
+        onClick={openDialog}
+      >
+        <MessageSquare size={16} />
+        {t.customOrderCta}
+      </button>
 
       <Dialog
         open={open}
@@ -157,13 +139,9 @@ export function ProductQuotePanel({
             </DialogTitle>
             <DialogDescription className="text-xs text-foreground/55">
               {step === "chat"
-                ? requestKind === "custom"
-                  ? locale === "es"
-                    ? "Pedido personalizado"
-                    : "Custom order"
-                  : locale === "es"
-                    ? "Cotización internacional"
-                    : "International quote"
+                ? locale === "es"
+                  ? "Cotización internacional"
+                  : "International quote"
                 : dialogDescription}
             </DialogDescription>
           </DialogHeader>
@@ -191,20 +169,18 @@ export function ProductQuotePanel({
                     required
                   />
                 </label>
-                {requestKind === "shipping" ? (
-                  <QuoteIntakeFields
-                    locale={locale}
-                    intake={intake}
-                    onChange={(patch) => setIntake((value) => ({ ...value, ...patch }))}
-                  />
-                ) : null}
+                <QuoteIntakeFields
+                  locale={locale}
+                  intake={intake}
+                  onChange={(patch) => setIntake((value) => ({ ...value, ...patch }))}
+                />
                 {error && <p className="text-xs text-red-400">{error}</p>}
                 <button
                   className="flex min-h-12 cursor-pointer items-center justify-center bg-brand text-[10px] font-black text-black uppercase disabled:opacity-50"
                   type="submit"
                   disabled={starting}
                 >
-                  {starting ? t.sending : requestKind === "shipping" ? t.submitRequest : t.openChat}
+                  {starting ? t.sending : t.submitRequest}
                 </button>
               </form>
             ) : conversationId && accessToken ? (

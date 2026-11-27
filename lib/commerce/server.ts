@@ -33,16 +33,22 @@ function withFallback(primary: CatalogRepository, fallback: CatalogRepository): 
   };
 }
 
+export type CatalogFetchOptions = {
+  /** When set, Shopify Storefront fetches use ISR instead of `no-store` (required for static sitemap). */
+  revalidate?: number;
+};
+
 export async function getCatalog(
   countryCode: "US" | "DO" = "US",
   locale: StoreLocale = "en",
+  options?: CatalogFetchOptions,
 ): Promise<CatalogRepository> {
   const provider = process.env.COMMERCE_PROVIDER ?? "supabase";
   if (provider === "fixtures") return new FixtureCatalogRepository();
 
   if (provider === "shopify") {
     if (!hasShopifyConfig()) throw new Error("Shopify catalog is not configured.");
-    return new ShopifyCatalogRepository(countryCode, locale);
+    return new ShopifyCatalogRepository(countryCode, locale, options?.revalidate);
   }
 
   const fixtures = new FixtureCatalogRepository();
@@ -54,9 +60,10 @@ export async function getCatalog(
 export async function listCatalogProducts(
   countryCode: "US" | "DO" = "US",
   locale: StoreLocale = "en",
+  options?: CatalogFetchOptions,
 ): Promise<{ products: StoreProduct[]; unavailable: boolean }> {
   try {
-    const catalog = await getCatalog(countryCode, locale);
+    const catalog = await getCatalog(countryCode, locale, options);
     return { products: await catalog.listProducts(), unavailable: false };
   } catch (error) {
     console.error("Catalog request failed.", error);

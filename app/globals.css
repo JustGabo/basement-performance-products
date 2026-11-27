@@ -38,25 +38,36 @@
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; background: var(--color-ink); }
+  :root {
+    --layout-safe-top: env(safe-area-inset-top, 0px);
+    --layout-safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  /* Installed PWA: status bar often reports 0 safe-area on Android — reserve minimum inset. */
+  @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+    :root {
+      --layout-safe-top: max(env(safe-area-inset-top, 0px), 28px);
+      --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+    }
+  }
   .safe-top-header {
-    padding-top: env(safe-area-inset-top, 0px);
+    padding-top: var(--layout-safe-top);
   }
   .safe-auth-section {
-    padding-top: calc(72px + env(safe-area-inset-top, 0px));
+    padding-top: calc(72px + var(--layout-safe-top));
   }
   @media (max-height: 820px) {
     .safe-auth-section {
-      padding-top: calc(58px + env(safe-area-inset-top, 0px));
+      padding-top: calc(58px + var(--layout-safe-top));
     }
   }
   @media (max-width: 600px) {
     .safe-auth-section {
-      padding-top: calc(58px + env(safe-area-inset-top, 0px));
+      padding-top: calc(58px + var(--layout-safe-top));
     }
   }
   @media (display-mode: standalone) {
     html {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
+      padding-bottom: var(--layout-safe-bottom);
     }
   }
   body {

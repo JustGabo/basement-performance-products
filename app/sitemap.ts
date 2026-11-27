@@ -24,7 +24,7 @@ function sitemapImage(src: string) {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
   const [{ products }, builds] = await Promise.all([
-    listCatalogProducts("US", "en"),
+    listCatalogProducts("US", "en", { revalidate: 3600 }),
     getVehicleBuilds().catch(() => []),
   ]);
 

@@ -115,13 +115,13 @@ export function HomePage({ products, catalogUnavailable = false, heroSlides, bui
     <section className="relative min-h-dvh overflow-hidden border-b border-foreground/10 text-white" aria-label={t.hero.label}>
       <div className="absolute inset-0">
         {heroSlides.map((slide, index) => (
-          <div className={`absolute md:inset-0 h-[40vh] md:h-full mt-18 md:mt-0 w-full transition-opacity duration-700 ${index === activeSlide ? "opacity-100" : "opacity-0"}`} aria-hidden={index !== activeSlide} key={slide.id}>
+          <div className={`absolute md:inset-0 h-[40vh] md:h-full mt-[calc(4.5rem+0.75rem+var(--layout-safe-top,env(safe-area-inset-top,0px)))] md:mt-0 w-full transition-opacity duration-700 ${index === activeSlide ? "opacity-100" : "opacity-0"}`} aria-hidden={index !== activeSlide} key={slide.id}>
             <Image className="origin-top md:scale-[1.16] object-cover md:max-[700px]:origin-center md:max-[700px]:scale-100" src={slide.src} alt={index === activeSlide ? slide.alt : ""} fill preload={index === 0} sizes="100vw" style={{ objectPosition: slide.objectPosition }} unoptimized={isShopifyCdnImage(slide.src)} />
           </div>
         ))}
       </div>
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,3,3,.96)_0%,rgba(2,3,3,.7)_30%,rgba(2,3,3,.08)_68%)] max-[700px]:bg-[linear-gradient(0deg,rgba(2,3,3,.98)_6%,rgba(2,3,3,.62)_66%,rgba(2,3,3,.18))]" />
-      <div className={`${shell} relative z-10 flex min-h-dvh items-start pt-[calc(7rem+env(safe-area-inset-top,0px))] max-[700px]:items-end max-[700px]:pt-[calc(4.5rem+env(safe-area-inset-top,0px))] max-[700px]:pb-16`}>
+      <div className={`${shell} relative z-10 flex min-h-dvh items-start pt-[calc(7rem+0.75rem+var(--layout-safe-top,env(safe-area-inset-top,0px)))] max-[700px]:items-end max-[700px]:pt-[calc(4.5rem+0.75rem+var(--layout-safe-top,env(safe-area-inset-top,0px)))] max-[700px]:pb-16`}>
         <div className="flex w-full flex-col mt-[43vh] md:mt-0 gap-6 max-[700px]:gap-4">
           <div className="flex flex-col gap-5 max-[700px]:gap-3">
             <p className="flex items-center gap-3 text-[11px] font-black tracking-[.18em] text-brand uppercase before:h-px before:w-8 before:bg-brand max-[700px]:text-[8px] max-[700px]:tracking-[.12em]">{t.hero.eyebrow}</p>

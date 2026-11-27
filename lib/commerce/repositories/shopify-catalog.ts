@@ -135,6 +135,7 @@ export class ShopifyCatalogRepository implements CatalogRepository {
   constructor(
     private readonly countryCode: "US" | "DO" = "US",
     private readonly locale: StoreLocale = "en",
+    private readonly fetchRevalidate?: number,
   ) {}
 
   async listProducts() {
@@ -144,7 +145,10 @@ export class ShopifyCatalogRepository implements CatalogRepository {
           nodes { ${productFields} }
         }
       }
-    `, { country: this.countryCode, language: this.locale.toUpperCase() });
+    `,
+      { country: this.countryCode, language: this.locale.toUpperCase() },
+      { revalidate: this.fetchRevalidate },
+    );
 
     return data.products.nodes.flatMap((product) => {
       const mapped = toProduct(product, this.countryCode);
@@ -157,11 +161,14 @@ export class ShopifyCatalogRepository implements CatalogRepository {
       query StorefrontProduct($handle: String!, $country: CountryCode!, $language: LanguageCode!) @inContext(country: $country, language: $language) {
         product(handle: $handle) { ${productFields} }
       }
-    `, {
-      handle: slug,
-      country: this.countryCode,
-      language: this.locale.toUpperCase(),
-    });
+    `,
+      {
+        handle: slug,
+        country: this.countryCode,
+        language: this.locale.toUpperCase(),
+      },
+      { revalidate: this.fetchRevalidate },
+    );
 
     return data.product ? toProduct(data.product, this.countryCode) : null;
   }

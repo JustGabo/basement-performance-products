@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { MessageSquare, Sparkles } from "lucide-react";
+import { MessageSquare } from "lucide-react";
 import type { CartItem } from "@/components/cart/CartProvider";
 import { quoteCopy, type QuoteLocale } from "@/lib/quotes/copy";
 import { QuoteIntakeFields, quoteFieldClass, quoteLabelClass } from "@/components/quotes/quote-form-fields";
@@ -10,7 +10,6 @@ import { saveQuoteSession } from "@/lib/quotes/client-sessions";
 import {
   InternationalQuotePromo,
   internationalQuoteCtaClassName,
-  internationalQuoteSecondaryCtaClassName,
 } from "@/components/quotes/InternationalQuotePromo";
 import {
   Dialog,
@@ -26,7 +25,7 @@ type Locale = QuoteLocale;
 export function CartQuoteRequest({ items, locale }: { items: CartItem[]; locale: Locale }) {
   const t = quoteCopy[locale];
   const [open, setOpen] = useState(false);
-  const [requestKind, setRequestKind] = useState<RequestKind>("shipping");
+  const requestKind: RequestKind = "shipping";
   const [productId, setProductId] = useState(items[0]?.product.id ?? "");
   const [email, setEmail] = useState("");
   const [fullName, setFullName] = useState("");
@@ -45,15 +44,8 @@ export function CartQuoteRequest({ items, locale }: { items: CartItem[]; locale:
   const selected = items.find((item) => item.product.id === productId) ?? items[0];
   if (!selected) return null;
 
-  const dialogTitle = requestKind === "custom" ? t.dialogCustomTitle : t.dialogShippingTitle;
-  const dialogDescription =
-    requestKind === "custom" ? t.dialogCustomDescription : t.dialogShippingDescription;
-
-  const openDialog = (kind: RequestKind) => {
-    setRequestKind(kind);
-    setError(null);
-    setOpen(true);
-  };
+  const dialogTitle = t.dialogShippingTitle;
+  const dialogDescription = t.dialogShippingDescription;
 
   const startQuote = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -115,24 +107,17 @@ export function CartQuoteRequest({ items, locale }: { items: CartItem[]; locale:
 
   return (
     <InternationalQuotePromo compact locale={locale}>
-      <div className="grid gap-2">
-        <button
-          className={internationalQuoteCtaClassName(true)}
-          type="button"
-          onClick={() => openDialog("shipping")}
-        >
-          <MessageSquare size={15} />
-          {t.shippingQuoteCta}
-        </button>
-        <button
-          className={internationalQuoteSecondaryCtaClassName(true)}
-          type="button"
-          onClick={() => openDialog("custom")}
-        >
-          <Sparkles size={15} />
-          {t.customOrderCta}
-        </button>
-      </div>
+      <button
+        className={internationalQuoteCtaClassName(true)}
+        type="button"
+        onClick={() => {
+          setError(null);
+          setOpen(true);
+        }}
+      >
+        <MessageSquare size={15} />
+        {t.customOrderCta}
+      </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90svh] overflow-x-hidden overflow-y-auto border-foreground/15 bg-panel sm:max-w-lg">
