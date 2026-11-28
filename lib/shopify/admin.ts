@@ -152,7 +152,8 @@ export async function createInternationalDraftOrder(input: {
               {
                 variantId: input.merchandiseId,
                 quantity: input.quantity,
-                originalUnitPriceWithCurrency: {
+                // originalUnitPrice* is ignored when variantId is set — use priceOverride (API 2025-01+).
+                priceOverride: {
                   amount: unitAmount,
                   currencyCode: currency,
                 },

@@ -19,6 +19,26 @@ function destination(path: string, type: "saved" | "error", message: string) {
   return `${path}?${type}=${encodeURIComponent(message)}`;
 }
 
+function serviceShippingAddress(conversation: {
+  customer_name: string;
+  country: string | null;
+  city: string | null;
+  region: string | null;
+  postal_code: string | null;
+  phone: string | null;
+}) {
+  const [firstName, ...rest] = conversation.customer_name.split(" ");
+  return {
+    firstName: firstName || conversation.customer_name,
+    lastName: rest.join(" ") || conversation.customer_name,
+    country: conversation.country?.trim() || "Dominican Republic",
+    city: conversation.city?.trim() || "Santo Domingo",
+    province: conversation.region?.trim() ?? "",
+    zip: conversation.postal_code?.trim() || "10101",
+    phone: conversation.phone ?? "",
+  };
+}
+
 export async function sendQuoteOffer(formData: FormData) {
   const admin = await assertQuoteStaffWriter();
   const redirectBase = quoteStaffRedirectBase(formData);
@@ -74,6 +94,7 @@ export async function sendQuoteOffer(formData: FormData) {
 
   let invoiceUrl = manualInvoiceUrl;
   let draftOrderId: string | null = null;
+  const locale = (conversation.locale === "es" ? "es" : "en") as QuoteLocale;
 
   if (!invoiceUrl) {
     if (!hasShopifyAdminConfig()) {
@@ -96,8 +117,21 @@ export async function sendQuoteOffer(formData: FormData) {
       redirect(destination(`${redirectBase}/${conversationId}`, "error", "Customer shipping details are incomplete."));
     }
 
-    const [firstName, ...rest] = conversation.customer_name.split(" ");
     try {
+      const shippingAddress = isService
+        ? serviceShippingAddress(conversation)
+        : (() => {
+            const [firstName, ...rest] = conversation.customer_name.split(" ");
+            return {
+              firstName: firstName || conversation.customer_name,
+              lastName: rest.join(" ") || conversation.customer_name,
+              country: conversation.country?.trim() || "US",
+              city: conversation.city?.trim() || "Pending",
+              province: conversation.region ?? "",
+              zip: conversation.postal_code?.trim() || "00000",
+              phone: conversation.phone ?? "",
+            };
+          })();
       const draft = await createInternationalDraftOrder({
         email: conversation.customer_email,
         merchandiseId,
@@ -105,16 +139,12 @@ export async function sendQuoteOffer(formData: FormData) {
         unitPriceCents,
         shippingCents,
         currency: conversation.currency,
-        shippingTitle: isService ? "Shipping" : "International shipping",
-        shippingAddress: {
-          firstName: firstName || conversation.customer_name,
-          lastName: rest.join(" ") || conversation.customer_name,
-          country: conversation.country?.trim() || "US",
-          city: conversation.city?.trim() || "Pending",
-          province: conversation.region ?? "",
-          zip: conversation.postal_code?.trim() || "00000",
-          phone: conversation.phone ?? "",
-        },
+        shippingTitle: isService
+          ? locale === "es"
+            ? "Envío local"
+            : "Local shipping"
+          : "International shipping",
+        shippingAddress,
       });
       invoiceUrl = draft.invoiceUrl;
       draftOrderId = draft.draftOrderId;
@@ -131,7 +161,6 @@ export async function sendQuoteOffer(formData: FormData) {
 
   const productTotal = unitPriceCents * quantity;
   const totalCents = productTotal + shippingCents;
-  const locale = (conversation.locale === "es" ? "es" : "en") as QuoteLocale;
 
   const payload = {
     productName: conversation.product_name,
@@ -141,13 +170,23 @@ export async function sendQuoteOffer(formData: FormData) {
     totalCents,
     currency: conversation.currency,
     invoiceUrl,
+    shippingLabel: isService
+      ? (locale === "es" ? "Envío" : "Shipping")
+      : undefined,
+    serviceQuote: isService,
   };
 
   await insertMessage({
     conversationId,
     role: "staff",
     messageType: "offer",
-    body: locale === "es" ? "Tu cotización internacional está lista." : "Your international quote is ready.",
+    body: isService
+      ? locale === "es"
+        ? "Tu cotización está lista."
+        : "Your quote is ready."
+      : locale === "es"
+        ? "Tu cotización internacional está lista."
+        : "Your international quote is ready.",
     payload,
   });
 
@@ -193,6 +232,7 @@ export async function sendQuoteOffer(formData: FormData) {
     currency: conversation.currency,
     chatUrl,
     invoiceUrl,
+    serviceQuote: isService,
   });
 
   let emailNotice = "Quote sent and email delivered.";
