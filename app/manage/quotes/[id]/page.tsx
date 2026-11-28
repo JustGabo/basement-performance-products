@@ -1,6 +1,7 @@
 import { assertQuoteStaffWriter } from "@/lib/quotes/staff-access";
 import { listMessages } from "@/lib/quotes/server";
 import { hasShopifyAdminConfig } from "@/lib/shopify/admin";
+import { getCustomLineVariantId } from "@/lib/shopify/custom-line-variant";
 import { AdminQuoteInbox } from "@/components/quotes/AdminQuoteInbox";
 import type { AdminQuoteListItem } from "@/components/quotes/AdminQuoteListSidebar";
 import { adminQuoteListSelect, mapAdminQuoteListRow } from "@/lib/quotes/admin-list";
@@ -47,6 +48,7 @@ export default async function ManageQuoteDetailPage({
       activeConversation={conversation}
       messages={messages}
       hasShopifyAdmin={hasShopifyAdminConfig()}
+      customLineVariantConfigured={Boolean(getCustomLineVariantId())}
       feedback={{
         error: typeof query.error === "string" ? query.error : undefined,
         saved: typeof query.saved === "string" ? query.saved : undefined,

@@ -21,6 +21,7 @@ export function AdminQuoteOfferDialog({
   defaultInvoiceUrl,
   adminApiConfigured,
   serviceChat = false,
+  customLineVariantConfigured = false,
   redirectBase = "/manage/quotes",
 }: {
   conversationId: string;
@@ -31,6 +32,7 @@ export function AdminQuoteOfferDialog({
   defaultInvoiceUrl: string;
   adminApiConfigured: boolean;
   serviceChat?: boolean;
+  customLineVariantConfigured?: boolean;
   redirectBase?: string;
 }) {
   const inputClass =
@@ -38,6 +40,14 @@ export function AdminQuoteOfferDialog({
   const labelClass = "flex flex-col gap-1 text-[10px] font-bold uppercase";
   const inFlightRef = useRef(false);
   const [pending, setPending] = useState(false);
+  const [useCustomLine, setUseCustomLine] = useState(
+    Boolean(serviceChat && customLineVariantConfigured && adminApiConfigured),
+  );
+
+  const autoCustomLine = serviceChat && useCustomLine && customLineVariantConfigured && adminApiConfigured;
+  const manualUrlRequired = serviceChat
+    ? !autoCustomLine
+    : !adminApiConfigured;
 
   const handleSubmit = async (formData: FormData) => {
     if (inFlightRef.current) return;
@@ -66,17 +76,53 @@ export function AdminQuoteOfferDialog({
           <DialogTitle className="font-display text-2xl font-bold uppercase">Send quote + email</DialogTitle>
           <DialogDescription className="text-xs text-foreground/50">
             {serviceChat
-              ? locale === "es"
-                ? "Atención al cliente — pega el link de checkout de Shopify. El cliente recibe el mensaje en el chat y por correo."
-                : "Customer service — paste the Shopify checkout link. They receive the offer in chat and by email."
+              ? autoCustomLine
+                ? locale === "es"
+                  ? "Atención al cliente — ingresa el precio de la línea y el envío; Shopify genera el invoice automáticamente."
+                  : "Customer service — enter line price and shipping; Shopify creates the invoice automatically."
+                : locale === "es"
+                  ? "Atención al cliente — pega el link de checkout de Shopify o activa el artículo personalizado si está configurado."
+                  : "Customer service — paste the Shopify checkout link, or use the custom line product when configured."
               : `Catalog line ${formatMoney(productTotalCents, currency, locale)} · customer receives chat update and email.`}
           </DialogDescription>
         </DialogHeader>
         <form action={handleSubmit} className="flex flex-col gap-3">
           <input name="conversation_id" type="hidden" value={conversationId} />
           <input name="redirect_base" type="hidden" value={redirectBase} />
+
+          {serviceChat && customLineVariantConfigured ? (
+            <label className="flex cursor-pointer items-center gap-2 text-[10px] font-bold uppercase">
+              <input
+                checked={useCustomLine}
+                className="size-4 accent-brand"
+                name="use_custom_line_variant"
+                type="checkbox"
+                value="on"
+                onChange={(event) => setUseCustomLine(event.target.checked)}
+              />
+              {locale === "es"
+                ? "Usar artículo personalizado (Shopify)"
+                : "Use custom line product (Shopify)"}
+            </label>
+          ) : null}
+
+          {serviceChat && useCustomLine && customLineVariantConfigured ? (
+            <label className={labelClass}>
+              {locale === "es" ? "Precio de la línea (USD)" : "Product line (USD)"}
+              <input
+                className={inputClass}
+                name="product_dollars"
+                type="number"
+                min={0}
+                step="0.01"
+                defaultValue=""
+                required={autoCustomLine}
+              />
+            </label>
+          ) : null}
+
           <label className={labelClass}>
-            International shipping (USD)
+            {locale === "es" ? "Envío internacional (USD)" : "International shipping (USD)"}
             <input
               className={inputClass}
               name="shipping_dollars"
@@ -89,14 +135,14 @@ export function AdminQuoteOfferDialog({
           </label>
           <label className={labelClass}>
             Shopify invoice URL{" "}
-            {serviceChat || !adminApiConfigured ? "(required)" : "(optional override)"}
+            {manualUrlRequired ? "(required)" : "(optional override)"}
             <input
               className={inputClass}
               name="manual_invoice_url"
               type="url"
               placeholder="https://checkout.shopify.com/..."
               defaultValue={defaultInvoiceUrl}
-              required={serviceChat || !adminApiConfigured}
+              required={manualUrlRequired}
             />
           </label>
           <label className={labelClass}>
