@@ -110,14 +110,14 @@ export async function createConversation(
     customerName: string;
     locale: QuoteLocale;
   },
-  options?: { welcome: "form" | "none"; welcomeKind?: "shipping" | "custom" },
+  options?: { welcome: "form" | "none"; welcomeKind?: "shipping" | "custom" | "service" },
 ) {
   const locale = input.locale;
   const t = quoteCopy[locale];
   const welcome = options?.welcome ?? "form";
   const welcomeKind = options?.welcomeKind ?? "shipping";
   const initialStatus: QuoteConversationStatus =
-    welcome === "form" && welcomeKind === "custom" ? "reviewing" : "collecting";
+    welcome === "form" && (welcomeKind === "custom" || welcomeKind === "service") ? "reviewing" : "collecting";
 
   const { data, error } = await admin()
     .from("quote_conversations")
@@ -144,9 +144,11 @@ export async function createConversation(
       conversationId: conversation.id,
       role: "bot",
       body:
-        welcomeKind === "custom"
-          ? t.botWelcomeCustom(input.productName)
-          : t.botWelcome(input.productName),
+        welcomeKind === "service"
+          ? t.botWelcomeService()
+          : welcomeKind === "custom"
+            ? t.botWelcomeCustom(input.productName)
+            : t.botWelcome(input.productName),
     });
   }
   return conversation;

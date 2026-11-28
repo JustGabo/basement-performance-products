@@ -52,6 +52,14 @@ export const translations = {
       cta: "Read the journal",
       readMore: "Read more",
     },
+    localShopService: {
+      kicker: "Local shop service",
+      titleOne: "Real people.",
+      titleTwo: "Local Shop.",
+      body: "Shopping from the Dominican Republic? Connect with our local team for product inquiries, orders, fitment and shipping assistance.",
+      cta: "Contact local shop",
+      imageAlt: "Basement support team member at the warehouse",
+    },
     newsletter: {
       kicker: "Stay in the loop",
       titleOne: "Exclusive drops,",
@@ -131,6 +139,14 @@ export const translations = {
       copyTwo: "Explora proyectos destacados y guías de instalación.",
       cta: "Leer la revista",
       readMore: "Leer más",
+    },
+    localShopService: {
+      kicker: "Servicio en el taller",
+      titleOne: "Gente real.",
+      titleTwo: "Tienda local.",
+      body: "¿Comprando desde la República Dominicana? Conecta con nuestro equipo local para consultas de productos, pedidos, ajustes y envíos.",
+      cta: "Contactar tienda local",
+      imageAlt: "Miembro del equipo de soporte de Basement en el almacén",
     },
     newsletter: {
       kicker: "Mantente al día",

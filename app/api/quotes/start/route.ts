@@ -21,7 +21,7 @@ type StartBody = {
   quantity?: number;
   phone?: string;
   notes?: string;
-  requestKind?: "shipping" | "custom";
+  requestKind?: "shipping" | "custom" | "service";
 };
 
 export async function POST(request: Request) {
@@ -54,7 +54,12 @@ export async function POST(request: Request) {
     const postalCode = body.postalCode?.trim() ?? "";
     const quantity = Number(body.quantity ?? 1);
     const hasIntake = Boolean(country && city && postalCode);
-    const requestKind = body.requestKind === "custom" ? "custom" : "shipping";
+    const requestKind =
+      body.requestKind === "custom"
+        ? "custom"
+        : body.requestKind === "service"
+          ? "service"
+          : "shipping";
 
     if (hasIntake && (!Number.isFinite(quantity) || quantity < 1 || quantity > 99)) {
       return NextResponse.json({ error: "Complete all required shipping fields." }, { status: 400 });
@@ -85,7 +90,7 @@ export async function POST(request: Request) {
         })
       : await createConversation(conversationInput, {
           welcome: "form",
-          welcomeKind: requestKind,
+          welcomeKind: requestKind === "service" ? "service" : requestKind,
         });
 
     const messages = await listMessages(conversation.id);

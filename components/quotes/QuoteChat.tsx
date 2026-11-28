@@ -14,12 +14,15 @@ import {
 } from "@/lib/quotes/optimistic-messages";
 import { quoteMessageActionLabels } from "@/lib/quotes/message-action-labels";
 import { useQuoteRealtime } from "@/lib/quotes/use-quote-realtime";
+import { isServiceQuoteConversation } from "@/lib/quotes/service-slug";
 
 type ConversationMeta = {
   id: string;
   status: string;
   productName: string;
+  productSlug?: string;
   locale: string;
+  shippingComplete?: boolean;
 };
 
 const POLL_MS = 120_000;
@@ -41,6 +44,8 @@ export function QuoteChat({
   const t = quoteCopy[locale];
   const [messages, setMessages] = useState<QuoteMessage[]>([]);
   const [status, setStatus] = useState<string>("collecting");
+  const [shippingComplete, setShippingComplete] = useState(false);
+  const [productSlug, setProductSlug] = useState("");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [sendingMessage, setSendingMessage] = useState(false);
@@ -61,7 +66,9 @@ export function QuoteChat({
   const intakeInFlightRef = useRef(false);
   const messageInFlightRef = useRef(false);
 
-  const showIntakeForm = status === "collecting";
+  const serviceChat = isServiceQuoteConversation(productSlug);
+  const showIntakeForm =
+    !serviceChat && (status === "collecting" || (status === "reviewing" && !shippingComplete));
   const canSendMessages = status !== "collecting" && status !== "closed";
   const threadMessages = useMemo(
     () => mergeQuoteMessagesWithOutbox(messages, messageOutbox),
@@ -81,6 +88,8 @@ export function QuoteChat({
     };
     setMessages(data.messages);
     setStatus(data.conversation.status);
+    setShippingComplete(data.conversation.shippingComplete !== false);
+    setProductSlug(data.conversation.productSlug ?? "");
     onConversationMeta?.(data.conversation);
   }, [accessToken, conversationId, onConversationMeta, t.pollError]);
 
@@ -251,8 +260,14 @@ export function QuoteChat({
     }
   };
 
-  const composer = showIntakeForm ? (
-    <form className="quote-chat-scroll grid max-h-[min(50vh,420px)] gap-3 overflow-y-auto" onSubmit={submitIntake}>
+  const intakeForm = showIntakeForm ? (
+    <form
+      className={`quote-chat-scroll grid gap-3 overflow-y-auto ${status === "collecting" ? "max-h-[min(50vh,420px)]" : "rounded-xl border border-foreground/10 bg-panel/40 p-3"}`}
+      onSubmit={submitIntake}
+    >
+      {status === "reviewing" ? (
+        <p className="text-[10px] font-bold tracking-[.06em] text-foreground/55 uppercase">{t.formTitle}</p>
+      ) : null}
       <fieldset className="contents" disabled={submitting}>
         <QuoteIntakeFields
           locale={locale}
@@ -268,7 +283,9 @@ export function QuoteChat({
         {submitting ? t.sending : t.submitIntake}
       </button>
     </form>
-  ) : canSendMessages ? (
+  ) : null;
+
+  const messageComposer = canSendMessages ? (
     <QuoteChatComposer
       value={draftMessage}
       onChange={setDraftMessage}
@@ -278,11 +295,23 @@ export function QuoteChat({
       sendLabel={t.sendMessage}
       sendingLabel={t.sending}
     />
-  ) : (
+  ) : status === "closed" ? (
     <p className="text-xs text-foreground/45">
       {locale === "es" ? "Esta conversación está cerrada." : "This conversation is closed."}
     </p>
-  );
+  ) : null;
+
+  const composer =
+    showIntakeForm && canSendMessages ? (
+      <div className="flex flex-col gap-3">
+        {intakeForm}
+        {messageComposer}
+      </div>
+    ) : showIntakeForm ? (
+      intakeForm
+    ) : (
+      messageComposer
+    );
 
   if (loading) {
     return (

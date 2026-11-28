@@ -20,6 +20,7 @@ export function AdminQuoteOfferDialog({
   defaultShippingDollars,
   defaultInvoiceUrl,
   adminApiConfigured,
+  serviceChat = false,
   redirectBase = "/manage/quotes",
 }: {
   conversationId: string;
@@ -29,6 +30,7 @@ export function AdminQuoteOfferDialog({
   defaultShippingDollars: string;
   defaultInvoiceUrl: string;
   adminApiConfigured: boolean;
+  serviceChat?: boolean;
   redirectBase?: string;
 }) {
   const inputClass =
@@ -63,7 +65,11 @@ export function AdminQuoteOfferDialog({
         <DialogHeader>
           <DialogTitle className="font-display text-2xl font-bold uppercase">Send quote + email</DialogTitle>
           <DialogDescription className="text-xs text-foreground/50">
-            Catalog line {formatMoney(productTotalCents, currency, locale)} · customer receives chat update and email.
+            {serviceChat
+              ? locale === "es"
+                ? "Atención al cliente — pega el link de checkout de Shopify. El cliente recibe el mensaje en el chat y por correo."
+                : "Customer service — paste the Shopify checkout link. They receive the offer in chat and by email."
+              : `Catalog line ${formatMoney(productTotalCents, currency, locale)} · customer receives chat update and email.`}
           </DialogDescription>
         </DialogHeader>
         <form action={handleSubmit} className="flex flex-col gap-3">
@@ -82,13 +88,15 @@ export function AdminQuoteOfferDialog({
             />
           </label>
           <label className={labelClass}>
-            Shopify invoice URL {adminApiConfigured ? "(optional override)" : "(required without Admin API)"}
+            Shopify invoice URL{" "}
+            {serviceChat || !adminApiConfigured ? "(required)" : "(optional override)"}
             <input
               className={inputClass}
               name="manual_invoice_url"
               type="url"
               placeholder="https://checkout.shopify.com/..."
               defaultValue={defaultInvoiceUrl}
+              required={serviceChat || !adminApiConfigured}
             />
           </label>
           <label className={labelClass}>
