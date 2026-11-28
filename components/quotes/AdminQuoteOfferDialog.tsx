@@ -122,7 +122,13 @@ export function AdminQuoteOfferDialog({
           ) : null}
 
           <label className={labelClass}>
-            {locale === "es" ? "Envío internacional (USD)" : "International shipping (USD)"}
+            {serviceChat
+              ? locale === "es"
+                ? "Envío (USD)"
+                : "Shipping (USD)"
+              : locale === "es"
+                ? "Envío internacional (USD)"
+                : "International shipping (USD)"}
             <input
               className={inputClass}
               name="shipping_dollars"

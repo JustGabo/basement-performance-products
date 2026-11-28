@@ -26,9 +26,12 @@ export function QuoteOfferCard({
     totalCents: number;
     currency: string;
     invoiceUrl: string;
+    shippingLabel?: string;
+    serviceQuote?: boolean;
   };
 }) {
   const t = quoteCopy[locale];
+  const shippingLabel = payload.shippingLabel ?? t.shipping;
   const productTotal = payload.unitPriceCents * payload.quantity;
   const checkoutHint =
     locale === "es" ? "Checkout seguro en Shopify" : "Secure Shopify checkout";
@@ -47,7 +50,7 @@ export function QuoteOfferCard({
             label={t.product}
             value={`${formatMoney(productTotal, payload.currency, locale)} · ${payload.quantity}×`}
           />
-          <LineItem label={t.shipping} value={formatMoney(payload.shippingCents, payload.currency, locale)} />
+          <LineItem label={shippingLabel} value={formatMoney(payload.shippingCents, payload.currency, locale)} />
         </div>
 
         <div className="flex items-baseline justify-between gap-4 border-t border-foreground/10 pt-3">

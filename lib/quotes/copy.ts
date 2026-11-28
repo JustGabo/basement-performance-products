@@ -54,6 +54,7 @@ export const quoteCopy = {
     offerLabel: "Your quote",
     product: "Product",
     shipping: "International shipping",
+    shippingService: "Shipping",
     total: "Total",
     botWelcome: (productName: string) =>
       `Thanks for your interest in ${productName}. To prepare an international shipping quote, send us your destination details using the form below:\n\n• Country\n• City / state\n• Postal code\n• Quantity\n\nAdd any notes if the order is special — we’ll confirm shipping and reply here.`,
@@ -66,6 +67,7 @@ export const quoteCopy = {
     botAfterIntake:
       "We received your shipping details. Our team will confirm international shipping and send your personalized checkout link here and by email.",
     staffOfferIntro: "Your international quote is ready.",
+    staffOfferIntroService: "Your quote is ready.",
     emailSubject: "Your Basement shipping quote is ready",
     emailPreview: "Review your quote and pay securely through Shopify.",
   },
@@ -122,6 +124,7 @@ export const quoteCopy = {
     offerLabel: "Tu cotización",
     product: "Producto",
     shipping: "Envío internacional",
+    shippingService: "Envío",
     total: "Total",
     botWelcome: (productName: string) =>
       `Gracias por tu interés en ${productName}. Para preparar una cotización de envío internacional, envíanos los datos de destino con el formulario de abajo:\n\n• País\n• Ciudad / provincia\n• Código postal\n• Cantidad\n\nSi el pedido es especial, déjalo en notas — confirmaremos el envío y te respondemos aquí.`,
@@ -134,6 +137,7 @@ export const quoteCopy = {
     botAfterIntake:
       "Recibimos tus datos de envío. Nuestro equipo confirmará el envío internacional y te mandará el link de checkout personalizado aquí y por correo.",
     staffOfferIntro: "Tu cotización internacional está lista.",
+    staffOfferIntroService: "Tu cotización está lista.",
     emailSubject: "Tu cotización de envío Basement está lista",
     emailPreview: "Revisa tu cotización y paga de forma segura con Shopify.",
   },
