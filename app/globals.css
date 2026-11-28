@@ -49,27 +49,15 @@
       --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
     }
   }
+  html.pwa-standalone {
+    --layout-safe-top: max(env(safe-area-inset-top, 0px), 28px);
+    --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+  }
   /* Full-viewport shells (quote inboxes, manage, etc.) */
   .safe-top-shell {
     box-sizing: border-box;
     min-height: 100dvh;
     padding-top: var(--layout-safe-top);
-  }
-  /* Inline / stacked headers */
-  .safe-top-header {
-    padding-top: var(--layout-safe-top);
-  }
-  /* Fixed headers: anchor below status bar instead of padding inside a fixed height */
-  header.safe-top-header.fixed,
-  header.safe-top-header.sticky,
-  header.safe-top-header.absolute {
-    padding-top: 0;
-    top: var(--layout-safe-top);
-  }
-  .safe-top-shell header.safe-top-header.fixed,
-  .safe-top-shell header.safe-top-header.sticky,
-  .safe-top-shell header.safe-top-header.absolute {
-    top: 0;
   }
   @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
     html {
@@ -124,4 +112,21 @@
 .quote-chat-scroll::-webkit-scrollbar-thumb:hover,
 .quote-sidebar-scroll::-webkit-scrollbar-thumb:hover {
   background: rgb(255 255 255 / 0.22);
+}
+
+/* Must beat Tailwind top-0 / sticky utilities (PWA status bar). */
+header.safe-top-header {
+  box-sizing: border-box;
+  padding-top: var(--layout-safe-top);
+}
+header.safe-top-header.fixed,
+header.safe-top-header.sticky,
+header.safe-top-header.absolute {
+  padding-top: 0;
+  top: var(--layout-safe-top) !important;
+}
+.safe-top-shell > header.safe-top-header.fixed,
+.safe-top-shell > header.safe-top-header.sticky,
+.safe-top-shell > header.safe-top-header.absolute {
+  top: 0 !important;
 }
