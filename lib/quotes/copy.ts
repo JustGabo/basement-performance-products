@@ -9,6 +9,9 @@ export const quoteCopy = {
     requestCta: "Start a quote chat",
     shippingQuoteCta: "International shipping quote",
     customOrderCta: "Custom / personalized order",
+    serviceDialogTitle: "Customer service",
+    serviceDialogDescription: "Tell us how we can help — our team replies in chat.",
+    serviceOpenChat: "Open chat",
     dialogShippingTitle: "International shipping quote",
     dialogShippingDescription:
       "Tell us where the order is going. We’ll confirm shipping and send a personalized checkout link.",
@@ -56,6 +59,8 @@ export const quoteCopy = {
       `Thanks for your interest in ${productName}. To prepare an international shipping quote, send us your destination details using the form below:\n\n• Country\n• City / state\n• Postal code\n• Quantity\n\nAdd any notes if the order is special — we’ll confirm shipping and reply here.`,
     botWelcomeCustom: (productName: string) =>
       `Thanks for reaching out about a custom order${productName ? ` (reference: ${productName})` : ""}.\n\nTell us what you’re looking for — vehicle (year, make, model), parts, materials, finish, photos, timeline — and our team will reply in this chat.`,
+    botWelcomeService: () =>
+      "You’re connected with Basement customer service.\n\nAsk about orders, products, or shipping here — our team replies in this chat.",
     botChatOpened: (productName: string, customerName: string) =>
       `Hi ${customerName} — thanks for requesting a quote for ${productName}.`,
     botAfterIntake:
@@ -72,6 +77,9 @@ export const quoteCopy = {
     requestCta: "Abrir chat de cotización",
     shippingQuoteCta: "Cotización de envío internacional",
     customOrderCta: "Pedido personalizado",
+    serviceDialogTitle: "Atención al cliente",
+    serviceDialogDescription: "Cuéntanos en qué podemos ayudarte — el equipo responde en el chat.",
+    serviceOpenChat: "Abrir chat",
     dialogShippingTitle: "Cotización de envío internacional",
     dialogShippingDescription:
       "Cuéntanos a dónde va el pedido. Confirmaremos el envío y te enviaremos un link de checkout personalizado.",
@@ -119,6 +127,8 @@ export const quoteCopy = {
       `Gracias por tu interés en ${productName}. Para preparar una cotización de envío internacional, envíanos los datos de destino con el formulario de abajo:\n\n• País\n• Ciudad / provincia\n• Código postal\n• Cantidad\n\nSi el pedido es especial, déjalo en notas — confirmaremos el envío y te respondemos aquí.`,
     botWelcomeCustom: (productName: string) =>
       `Gracias por escribir sobre un pedido personalizado${productName ? ` (referencia: ${productName})` : ""}.\n\nCuéntanos qué buscas — carro (año, marca, modelo), piezas, materiales, acabado, fotos, tiempos — y nuestro equipo responderá en este chat.`,
+    botWelcomeService: () =>
+      "Estás conectado con atención al cliente de Basement.\n\nPregunta aquí sobre pedidos, productos o envíos — el equipo responde en este chat.",
     botChatOpened: (productName: string, customerName: string) =>
       `Hola ${customerName} — gracias por solicitar una cotización de ${productName}.`,
     botAfterIntake:

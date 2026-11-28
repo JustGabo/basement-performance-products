@@ -8,11 +8,13 @@ import { AdminQuoteChatPanel } from "@/components/quotes/AdminQuoteChatPanel";
 import { AdminQuoteListSidebar, type AdminQuoteListItem } from "@/components/quotes/AdminQuoteListSidebar";
 import { AdminQuoteOfferDialog } from "@/components/quotes/AdminQuoteOfferDialog";
 import { QUOTE_EMBEDDED_SHELL_CLASS } from "@/lib/quotes/shell-layout";
+import { isServiceQuoteConversation } from "@/lib/quotes/service-slug";
 import type { QuoteLocale } from "@/lib/quotes/copy";
 import type { QuoteMessage } from "@/lib/quotes/message-types";
 
 type ActiveConversation = {
   id: string;
+  product_slug: string;
   product_name: string;
   customer_name: string;
   customer_email: string;
@@ -55,6 +57,7 @@ export function AdminQuoteInbox({
   const activeId = activeConversation?.id ?? null;
   const chatLocale: QuoteLocale = activeConversation?.locale === "es" ? "es" : locale;
   const productTotal = (activeConversation?.unit_price_cents ?? 0) * (activeConversation?.quantity ?? 1);
+  const serviceChat = activeConversation ? isServiceQuoteConversation(activeConversation.product_slug) : false;
   const listOnly = !activeConversation;
   const listBackHref = backHref ?? listBasePath;
   const shellClass = embedded
@@ -147,6 +150,7 @@ export function AdminQuoteInbox({
               defaultShippingDollars={defaultShipping}
               defaultInvoiceUrl={activeConversation.invoice_url ?? ""}
               adminApiConfigured={hasShopifyAdmin}
+              serviceChat={serviceChat}
               redirectBase={listBasePath}
             />
           </header>

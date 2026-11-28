@@ -8,6 +8,7 @@ import { buildQuoteReadyEmail } from "@/lib/quotes/offer-email";
 import type { QuoteLocale } from "@/lib/quotes/copy";
 import { insertMessage, markStaffRead } from "@/lib/quotes/server";
 import { createInternationalDraftOrder, hasShopifyAdminConfig } from "@/lib/shopify/admin";
+import { isServiceQuoteConversation } from "@/lib/quotes/service-slug";
 
 function siteUrl() {
   return process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "http://localhost:3000";
@@ -41,9 +42,9 @@ export async function sendQuoteOffer(formData: FormData) {
     redirect(destination(`${redirectBase}/${conversationId}`, "error", error?.message ?? "Conversation not found."));
   }
 
-  if (!conversation.country || !conversation.city || !conversation.postal_code) {
-    redirect(destination(`${redirectBase}/${conversationId}`, "error", "Customer shipping details are incomplete."));
-  }
+  const isService = isServiceQuoteConversation(conversation.product_slug);
+  const shippingIncomplete =
+    !conversation.country?.trim() || !conversation.city?.trim() || !conversation.postal_code?.trim();
 
   let invoiceUrl = manualInvoiceUrl;
   let draftOrderId: string | null = null;
@@ -59,13 +60,14 @@ export async function sendQuoteOffer(formData: FormData) {
       );
     }
     if (!conversation.merchandise_id) {
-      redirect(
-        destination(
-          `${redirectBase}/${conversationId}`,
-          "error",
-          "This product has no Shopify variant id for draft orders.",
-        ),
-      );
+      const serviceHint = isService
+        ? "Paste a Shopify checkout or draft-order invoice link for this service chat."
+        : "This product has no Shopify variant id for draft orders.";
+      redirect(destination(`${redirectBase}/${conversationId}`, "error", serviceHint));
+    }
+
+    if (!isService && shippingIncomplete) {
+      redirect(destination(`${redirectBase}/${conversationId}`, "error", "Customer shipping details are incomplete."));
     }
 
     const [firstName, ...rest] = conversation.customer_name.split(" ");
@@ -77,14 +79,14 @@ export async function sendQuoteOffer(formData: FormData) {
         unitPriceCents: conversation.unit_price_cents ?? 0,
         shippingCents,
         currency: conversation.currency,
-        shippingTitle: "International shipping",
+        shippingTitle: isService ? "Shipping" : "International shipping",
         shippingAddress: {
           firstName: firstName || conversation.customer_name,
           lastName: rest.join(" ") || conversation.customer_name,
-          country: conversation.country,
-          city: conversation.city,
+          country: conversation.country?.trim() || "US",
+          city: conversation.city?.trim() || "Pending",
           province: conversation.region ?? "",
-          zip: conversation.postal_code,
+          zip: conversation.postal_code?.trim() || "00000",
           phone: conversation.phone ?? "",
         },
       });

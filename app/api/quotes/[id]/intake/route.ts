@@ -44,7 +44,9 @@ export async function POST(
     if (!conversation) {
       return NextResponse.json({ error: "Quote not found." }, { status: 404 });
     }
-    if (conversation.status !== "collecting") {
+    const shippingIncomplete =
+      !conversation.country?.trim() || !conversation.city?.trim() || !conversation.postal_code?.trim();
+    if (conversation.status !== "collecting" && !(conversation.status === "reviewing" && shippingIncomplete)) {
       return NextResponse.json({ error: "Shipping details were already submitted." }, { status: 409 });
     }
 

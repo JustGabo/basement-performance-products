@@ -26,6 +26,7 @@ export async function GET(
         id: conversation.id,
         status: conversation.status,
         productName: conversation.product_name,
+        productSlug: conversation.product_slug,
         productPart: conversation.product_part,
         locale: conversation.locale,
         quantity: conversation.quantity,
@@ -33,6 +34,9 @@ export async function GET(
         currency: conversation.currency,
         offerShippingCents: conversation.offer_shipping_cents,
         invoiceUrl: conversation.invoice_url,
+        shippingComplete: Boolean(
+          conversation.country?.trim() && conversation.city?.trim() && conversation.postal_code?.trim(),
+        ),
       },
       messages,
     });

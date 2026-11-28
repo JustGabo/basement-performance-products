@@ -49,23 +49,29 @@
       --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
     }
   }
+  /* Full-viewport shells (quote inboxes, manage, etc.) */
+  .safe-top-shell {
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding-top: var(--layout-safe-top);
+  }
+  /* Inline / stacked headers */
   .safe-top-header {
     padding-top: var(--layout-safe-top);
   }
-  .safe-auth-section {
-    padding-top: calc(72px + var(--layout-safe-top));
+  /* Fixed headers: anchor below status bar instead of padding inside a fixed height */
+  header.safe-top-header.fixed,
+  header.safe-top-header.sticky,
+  header.safe-top-header.absolute {
+    padding-top: 0;
+    top: var(--layout-safe-top);
   }
-  @media (max-height: 820px) {
-    .safe-auth-section {
-      padding-top: calc(58px + var(--layout-safe-top));
-    }
+  .safe-top-shell header.safe-top-header.fixed,
+  .safe-top-shell header.safe-top-header.sticky,
+  .safe-top-shell header.safe-top-header.absolute {
+    top: 0;
   }
-  @media (max-width: 600px) {
-    .safe-auth-section {
-      padding-top: calc(58px + var(--layout-safe-top));
-    }
-  }
-  @media (display-mode: standalone) {
+  @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
     html {
       padding-bottom: var(--layout-safe-bottom);
     }
