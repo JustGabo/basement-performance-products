@@ -91,8 +91,12 @@ async function discoverApi(): Promise<ApiConfiguration> {
   return response.json() as Promise<ApiConfiguration>;
 }
 
-function safePath(value: string | null | undefined, fallback = "/account") {
+export function safeCustomerReturnPath(value: string | null | undefined, fallback = "/account") {
   return value?.startsWith("/") && !value.startsWith("//") ? value : fallback;
+}
+
+function safePath(value: string | null | undefined, fallback = "/account") {
+  return safeCustomerReturnPath(value, fallback);
 }
 
 function basicAuthorization() {
@@ -211,7 +215,14 @@ function tokenNonce(idToken: string) {
 
 export async function completeCustomerAuthorization(code: string, state: string) {
   const cookieStore = await cookies();
-  const transaction = unseal<OAuthTransaction>(cookieStore.get(OAUTH_COOKIE)?.value);
+  const pending = unseal<OAuthTransaction>(cookieStore.get(OAUTH_COOKIE)?.value);
+  const existing = unseal<CustomerSession>(cookieStore.get(SESSION_COOKIE)?.value);
+  if (existing && existing.expiresAt > Date.now() + 30_000) {
+    cookieStore.delete(OAUTH_COOKIE);
+    return pending?.next ?? "/account";
+  }
+
+  const transaction = pending;
   cookieStore.delete(OAUTH_COOKIE);
   if (!transaction || transaction.expiresAt < Date.now() || transaction.state !== state) {
     throw new Error("The Shopify sign-in request expired or could not be verified.");
