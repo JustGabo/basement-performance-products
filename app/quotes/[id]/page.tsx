@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { listMessages } from "@/lib/quotes/server";
 import { isQuoteStaffEmail } from "@/lib/quotes/staff-access";
 import { hasShopifyAdminConfig } from "@/lib/shopify/admin";
+import { getCustomLineVariantId } from "@/lib/shopify/custom-line-variant";
 import { getShopifyCustomer } from "@/lib/shopify/customer-data";
 import type { QuoteLocale } from "@/lib/quotes/copy";
 import type { QuoteMessage } from "@/lib/quotes/message-types";
@@ -59,6 +60,7 @@ export default async function QuoteConversationPage({
         activeConversation={conversation}
         messages={messages}
         hasShopifyAdmin={hasShopifyAdminConfig()}
+        customLineVariantConfigured={Boolean(getCustomLineVariantId())}
         locale={locale}
         listBasePath="/quotes"
         backHref={listHref}

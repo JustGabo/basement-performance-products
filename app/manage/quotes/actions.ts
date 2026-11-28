@@ -8,6 +8,7 @@ import { buildQuoteReadyEmail } from "@/lib/quotes/offer-email";
 import type { QuoteLocale } from "@/lib/quotes/copy";
 import { insertMessage, markStaffRead } from "@/lib/quotes/server";
 import { createInternationalDraftOrder, hasShopifyAdminConfig } from "@/lib/shopify/admin";
+import { getCustomLineVariantId } from "@/lib/shopify/custom-line-variant";
 import { isServiceQuoteConversation } from "@/lib/quotes/service-slug";
 
 function siteUrl() {
@@ -23,6 +24,8 @@ export async function sendQuoteOffer(formData: FormData) {
   const redirectBase = quoteStaffRedirectBase(formData);
   const conversationId = String(formData.get("conversation_id") ?? "");
   const shippingDollars = Number(formData.get("shipping_dollars") ?? 0);
+  const productDollars = Number(formData.get("product_dollars") ?? NaN);
+  const useCustomLineVariant = formData.get("use_custom_line_variant") === "on";
   const manualInvoiceUrl = String(formData.get("manual_invoice_url") ?? "").trim();
   const staffNote = String(formData.get("staff_note") ?? "").trim();
 
@@ -46,6 +49,29 @@ export async function sendQuoteOffer(formData: FormData) {
   const shippingIncomplete =
     !conversation.country?.trim() || !conversation.city?.trim() || !conversation.postal_code?.trim();
 
+  let merchandiseId = conversation.merchandise_id;
+  let quantity = conversation.quantity || 1;
+  let unitPriceCents = conversation.unit_price_cents ?? 0;
+
+  if (isService && useCustomLineVariant && !manualInvoiceUrl) {
+    const customVariantId = getCustomLineVariantId();
+    if (!customVariantId) {
+      redirect(
+        destination(
+          `${redirectBase}/${conversationId}`,
+          "error",
+          "Set SHOPIFY_CUSTOM_LINE_VARIANT_ID or paste a manual Shopify invoice URL.",
+        ),
+      );
+    }
+    if (!Number.isFinite(productDollars) || productDollars < 0) {
+      redirect(destination(`${redirectBase}/${conversationId}`, "error", "Enter a valid product line amount."));
+    }
+    merchandiseId = customVariantId;
+    unitPriceCents = Math.round(productDollars * 100);
+    quantity = 1;
+  }
+
   let invoiceUrl = manualInvoiceUrl;
   let draftOrderId: string | null = null;
 
@@ -59,9 +85,9 @@ export async function sendQuoteOffer(formData: FormData) {
         ),
       );
     }
-    if (!conversation.merchandise_id) {
+    if (!merchandiseId) {
       const serviceHint = isService
-        ? "Paste a Shopify checkout or draft-order invoice link for this service chat."
+        ? "Paste a Shopify invoice URL, or enable the custom line product with line price and Admin API."
         : "This product has no Shopify variant id for draft orders.";
       redirect(destination(`${redirectBase}/${conversationId}`, "error", serviceHint));
     }
@@ -74,9 +100,9 @@ export async function sendQuoteOffer(formData: FormData) {
     try {
       const draft = await createInternationalDraftOrder({
         email: conversation.customer_email,
-        merchandiseId: conversation.merchandise_id,
-        quantity: conversation.quantity,
-        unitPriceCents: conversation.unit_price_cents ?? 0,
+        merchandiseId,
+        quantity,
+        unitPriceCents,
         shippingCents,
         currency: conversation.currency,
         shippingTitle: isService ? "Shipping" : "International shipping",
@@ -103,8 +129,7 @@ export async function sendQuoteOffer(formData: FormData) {
     }
   }
 
-  const unitPriceCents = conversation.unit_price_cents ?? 0;
-  const productTotal = unitPriceCents * conversation.quantity;
+  const productTotal = unitPriceCents * quantity;
   const totalCents = productTotal + shippingCents;
   const locale = (conversation.locale === "es" ? "es" : "en") as QuoteLocale;
 
@@ -135,15 +160,22 @@ export async function sendQuoteOffer(formData: FormData) {
     });
   }
 
+  const conversationUpdate: Record<string, unknown> = {
+    status: "quoted",
+    offer_shipping_cents: shippingCents,
+    invoice_url: invoiceUrl,
+    shopify_draft_order_id: draftOrderId,
+    offer_sent_at: new Date().toISOString(),
+  };
+  if (isService && useCustomLineVariant && !manualInvoiceUrl) {
+    conversationUpdate.merchandise_id = merchandiseId;
+    conversationUpdate.unit_price_cents = unitPriceCents;
+    conversationUpdate.quantity = quantity;
+  }
+
   const { error: updateError } = await admin
     .from("quote_conversations")
-    .update({
-      status: "quoted",
-      offer_shipping_cents: shippingCents,
-      invoice_url: invoiceUrl,
-      shopify_draft_order_id: draftOrderId,
-      offer_sent_at: new Date().toISOString(),
-    })
+    .update(conversationUpdate)
     .eq("id", conversationId);
 
   if (updateError) {

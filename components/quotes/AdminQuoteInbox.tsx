@@ -35,6 +35,7 @@ export function AdminQuoteInbox({
   messages,
   feedback,
   hasShopifyAdmin,
+  customLineVariantConfigured = false,
   embedded = false,
   listBasePath = "/manage/quotes",
   backHref,
@@ -47,6 +48,7 @@ export function AdminQuoteInbox({
   messages: QuoteMessage[];
   feedback?: { error?: string; saved?: string };
   hasShopifyAdmin: boolean;
+  customLineVariantConfigured?: boolean;
   embedded?: boolean;
   listBasePath?: string;
   backHref?: string;
@@ -151,6 +153,7 @@ export function AdminQuoteInbox({
               defaultInvoiceUrl={activeConversation.invoice_url ?? ""}
               adminApiConfigured={hasShopifyAdmin}
               serviceChat={serviceChat}
+              customLineVariantConfigured={customLineVariantConfigured}
               redirectBase={listBasePath}
             />
           </header>
