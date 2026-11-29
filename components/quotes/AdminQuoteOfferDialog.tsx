@@ -18,6 +18,7 @@ export function AdminQuoteOfferDialog({
   productTotalCents,
   currency,
   defaultShippingDollars,
+  defaultProductDollars = "",
   defaultInvoiceUrl,
   adminApiConfigured,
   serviceChat = false,
@@ -29,6 +30,7 @@ export function AdminQuoteOfferDialog({
   productTotalCents: number;
   currency: string;
   defaultShippingDollars: string;
+  defaultProductDollars?: string;
   defaultInvoiceUrl: string;
   adminApiConfigured: boolean;
   serviceChat?: boolean;
@@ -115,7 +117,7 @@ export function AdminQuoteOfferDialog({
                 type="number"
                 min={0}
                 step="0.01"
-                defaultValue=""
+                defaultValue={defaultProductDollars}
                 required={autoCustomLine}
               />
             </label>
@@ -139,18 +141,25 @@ export function AdminQuoteOfferDialog({
               required
             />
           </label>
-          <label className={labelClass}>
-            Shopify invoice URL{" "}
-            {manualUrlRequired ? "(required)" : "(optional override)"}
-            <input
-              className={inputClass}
-              name="manual_invoice_url"
-              type="url"
-              placeholder="https://checkout.shopify.com/..."
-              defaultValue={defaultInvoiceUrl}
-              required={manualUrlRequired}
-            />
-          </label>
+          {autoCustomLine ? (
+            <p className="text-[11px] leading-5 text-foreground/55">
+              {locale === "es"
+                ? "Shopify creará un checkout nuevo con el precio de la línea. No hace falta pegar URL."
+                : "Shopify will create a new checkout from the line price. No invoice URL needed."}
+            </p>
+          ) : (
+            <label className={labelClass}>
+              Shopify invoice URL {manualUrlRequired ? "(required)" : "(optional)"}
+              <input
+                className={inputClass}
+                name="manual_invoice_url"
+                type="url"
+                placeholder="https://checkout.shopify.com/..."
+                defaultValue={defaultInvoiceUrl}
+                required={manualUrlRequired}
+              />
+            </label>
+          )}
           <label className={labelClass}>
             Note (optional)
             <textarea className={`${inputClass} min-h-20 py-2`} name="staff_note" />

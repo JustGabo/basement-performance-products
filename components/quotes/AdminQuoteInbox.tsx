@@ -106,6 +106,10 @@ export function AdminQuoteInbox({
   const defaultShipping = activeConversation.offer_shipping_cents
     ? (activeConversation.offer_shipping_cents / 100).toFixed(2)
     : "";
+  const defaultProduct =
+    activeConversation.unit_price_cents != null && activeConversation.unit_price_cents > 0
+      ? (activeConversation.unit_price_cents / 100).toFixed(2)
+      : "";
 
   return (
     <div className={shellClass}>
@@ -114,7 +118,7 @@ export function AdminQuoteInbox({
 
         <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-ink">
           <header
-            className="flex shrink-0 items-center gap-2 border-b border-foreground/10 bg-panel/50 px-3 py-3 lg:gap-3 lg:px-4"
+            className="safe-top-header safe-top-inner-3 sticky top-0 z-20 flex shrink-0 items-center gap-2 border-b border-foreground/10 bg-ink/95 px-3 pb-3 backdrop-blur-xl lg:gap-3 lg:px-4"
           >
             <Link
               className="grid size-9 shrink-0 place-items-center text-foreground/70 hover:text-brand lg:hidden"
@@ -150,6 +154,7 @@ export function AdminQuoteInbox({
               productTotalCents={productTotal}
               currency={activeConversation.currency}
               defaultShippingDollars={defaultShipping}
+              defaultProductDollars={defaultProduct}
               defaultInvoiceUrl={activeConversation.invoice_url ?? ""}
               adminApiConfigured={hasShopifyAdmin}
               serviceChat={serviceChat}

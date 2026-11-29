@@ -45,19 +45,18 @@
   /* Installed PWA: status bar often reports 0 safe-area on Android — reserve minimum inset. */
   @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
     :root {
-      --layout-safe-top: max(env(safe-area-inset-top, 0px), 28px);
+      --layout-safe-top: max(env(safe-area-inset-top, 0px), 44px);
       --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
     }
   }
   html.pwa-standalone {
-    --layout-safe-top: max(env(safe-area-inset-top, 0px), 28px);
+    --layout-safe-top: max(env(safe-area-inset-top, 0px), 44px);
     --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
   }
-  /* Full-viewport shells (quote inboxes, manage, etc.) */
+  /* Full-viewport shells (quote inboxes, etc.) — safe inset lives on headers, not the shell. */
   .safe-top-shell {
     box-sizing: border-box;
     min-height: 100dvh;
-    padding-top: var(--layout-safe-top);
   }
   @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
     html {
@@ -114,19 +113,18 @@
   background: rgb(255 255 255 / 0.22);
 }
 
-/* Must beat Tailwind top-0 / sticky utilities (PWA status bar). */
-header.safe-top-header {
+/* PWA / notch: bar flush to viewport top; safe inset is internal (beats Tailwind py-*). */
+header.safe-top-header,
+.safe-top-inset {
+  --safe-top-extra: 0px;
   box-sizing: border-box;
-  padding-top: var(--layout-safe-top);
+  padding-top: calc(var(--layout-safe-top) + var(--safe-top-extra)) !important;
 }
 header.safe-top-header.fixed,
 header.safe-top-header.sticky,
 header.safe-top-header.absolute {
-  padding-top: 0;
-  top: var(--layout-safe-top) !important;
-}
-.safe-top-shell > header.safe-top-header.fixed,
-.safe-top-shell > header.safe-top-header.sticky,
-.safe-top-shell > header.safe-top-header.absolute {
   top: 0 !important;
+}
+.safe-top-inner-3 {
+  --safe-top-extra: 0.75rem;
 }

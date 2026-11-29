@@ -88,7 +88,7 @@ export function AdminQuoteListSidebar({
         className,
       )}
     >
-      <div className="border-b border-foreground/10 px-4 py-3">
+      <header className="safe-top-header safe-top-inset safe-top-inner-3 shrink-0 border-b border-foreground/10 bg-ink/95 px-4 pb-3">
         {showShopLink ? (
           <Link
             className="mb-3 inline-flex items-center gap-2 text-[10px] font-black tracking-[.06em] text-foreground/55 uppercase hover:text-brand"
@@ -123,7 +123,7 @@ export function AdminQuoteListSidebar({
             })}
           </div>
         ) : null}
-      </div>
+      </header>
       <nav className="quote-sidebar-scroll flex min-h-0 flex-1 flex-col overflow-y-auto">
         {filtered.length === 0 ? (
           <p className="px-4 py-6 text-xs leading-5 text-foreground/45">

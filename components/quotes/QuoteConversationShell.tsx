@@ -104,7 +104,7 @@ export function QuoteConversationShell({
         </div>
 
         <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-ink">
-          <header className="flex shrink-0 items-center gap-3 border-b border-foreground/10 bg-panel/50 px-3 py-3 lg:px-5">
+          <header className="safe-top-header safe-top-inner-3 sticky top-0 z-20 flex shrink-0 items-center gap-3 border-b border-foreground/10 bg-ink/95 px-3 pb-3 backdrop-blur-xl lg:px-5">
             <Link
               className="grid size-9 shrink-0 place-items-center text-foreground/70 hover:text-brand lg:hidden"
               href={listHref}
