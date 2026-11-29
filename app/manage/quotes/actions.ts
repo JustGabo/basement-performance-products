@@ -69,13 +69,36 @@ export async function sendQuoteOffer(formData: FormData) {
   const shippingIncomplete =
     !conversation.country?.trim() || !conversation.city?.trim() || !conversation.postal_code?.trim();
 
+  const canAutoCustomLineDraft =
+    isService && useCustomLineVariant && Boolean(getCustomLineVariantId()) && hasShopifyAdminConfig();
+
+  // A stale pre-filled invoice URL must not block a new auto draft (common when resending).
+  const invoiceUrlFromForm = canAutoCustomLineDraft ? "" : manualInvoiceUrl;
+
   let merchandiseId = conversation.merchandise_id;
   let quantity = conversation.quantity || 1;
   let unitPriceCents = conversation.unit_price_cents ?? 0;
 
-  if (isService && useCustomLineVariant && !manualInvoiceUrl) {
+  if (isService && useCustomLineVariant) {
+    if (!Number.isFinite(productDollars) || productDollars < 0) {
+      redirect(destination(`${redirectBase}/${conversationId}`, "error", "Enter a valid product line amount."));
+    }
+    unitPriceCents = Math.round(productDollars * 100);
+    quantity = 1;
+
     const customVariantId = getCustomLineVariantId();
-    if (!customVariantId) {
+    if (canAutoCustomLineDraft) {
+      if (!customVariantId) {
+        redirect(
+          destination(
+            `${redirectBase}/${conversationId}`,
+            "error",
+            "Set SHOPIFY_CUSTOM_LINE_VARIANT_ID or paste a manual Shopify invoice URL.",
+          ),
+        );
+      }
+      merchandiseId = customVariantId;
+    } else if (!invoiceUrlFromForm) {
       redirect(
         destination(
           `${redirectBase}/${conversationId}`,
@@ -84,15 +107,9 @@ export async function sendQuoteOffer(formData: FormData) {
         ),
       );
     }
-    if (!Number.isFinite(productDollars) || productDollars < 0) {
-      redirect(destination(`${redirectBase}/${conversationId}`, "error", "Enter a valid product line amount."));
-    }
-    merchandiseId = customVariantId;
-    unitPriceCents = Math.round(productDollars * 100);
-    quantity = 1;
   }
 
-  let invoiceUrl = manualInvoiceUrl;
+  let invoiceUrl = invoiceUrlFromForm;
   let draftOrderId: string | null = null;
   const locale = (conversation.locale === "es" ? "es" : "en") as QuoteLocale;
 
@@ -164,7 +181,7 @@ export async function sendQuoteOffer(formData: FormData) {
 
   const payload = {
     productName: conversation.product_name,
-    quantity: conversation.quantity,
+    quantity: isService && useCustomLineVariant ? quantity : conversation.quantity,
     unitPriceCents,
     shippingCents,
     totalCents,
@@ -206,7 +223,7 @@ export async function sendQuoteOffer(formData: FormData) {
     shopify_draft_order_id: draftOrderId,
     offer_sent_at: new Date().toISOString(),
   };
-  if (isService && useCustomLineVariant && !manualInvoiceUrl) {
+  if (isService && useCustomLineVariant && canAutoCustomLineDraft) {
     conversationUpdate.merchandise_id = merchandiseId;
     conversationUpdate.unit_price_cents = unitPriceCents;
     conversationUpdate.quantity = quantity;

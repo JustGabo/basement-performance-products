@@ -106,6 +106,10 @@ export function AdminQuoteInbox({
   const defaultShipping = activeConversation.offer_shipping_cents
     ? (activeConversation.offer_shipping_cents / 100).toFixed(2)
     : "";
+  const defaultProduct =
+    activeConversation.unit_price_cents != null && activeConversation.unit_price_cents > 0
+      ? (activeConversation.unit_price_cents / 100).toFixed(2)
+      : "";
 
   return (
     <div className={shellClass}>
@@ -150,6 +154,7 @@ export function AdminQuoteInbox({
               productTotalCents={productTotal}
               currency={activeConversation.currency}
               defaultShippingDollars={defaultShipping}
+              defaultProductDollars={defaultProduct}
               defaultInvoiceUrl={activeConversation.invoice_url ?? ""}
               adminApiConfigured={hasShopifyAdmin}
               serviceChat={serviceChat}
