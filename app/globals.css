@@ -53,11 +53,10 @@
     --layout-safe-top: max(env(safe-area-inset-top, 0px), 28px);
     --layout-safe-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
   }
-  /* Full-viewport shells (quote inboxes, manage, etc.) */
+  /* Full-viewport shells (quote inboxes, etc.) — safe inset lives on headers, not the shell. */
   .safe-top-shell {
     box-sizing: border-box;
     min-height: 100dvh;
-    padding-top: var(--layout-safe-top);
   }
   @media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
     html {
@@ -114,7 +113,7 @@
   background: rgb(255 255 255 / 0.22);
 }
 
-/* Must beat Tailwind top-0 / sticky utilities (PWA status bar). */
+/* PWA status bar: header flush to viewport top; inset is internal padding only. */
 header.safe-top-header {
   box-sizing: border-box;
   padding-top: var(--layout-safe-top);
@@ -122,11 +121,5 @@ header.safe-top-header {
 header.safe-top-header.fixed,
 header.safe-top-header.sticky,
 header.safe-top-header.absolute {
-  padding-top: 0;
-  top: var(--layout-safe-top) !important;
-}
-.safe-top-shell > header.safe-top-header.fixed,
-.safe-top-shell > header.safe-top-header.sticky,
-.safe-top-shell > header.safe-top-header.absolute {
   top: 0 !important;
 }
