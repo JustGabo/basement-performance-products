@@ -4,7 +4,12 @@ import { AdminQuoteInbox } from "@/components/quotes/AdminQuoteInbox";
 import type { AdminQuoteListItem } from "@/components/quotes/AdminQuoteListSidebar";
 import { adminQuoteListSelect, mapAdminQuoteListRow } from "@/lib/quotes/admin-list";
 
-export default async function ManageQuotesPage() {
+export default async function ManageQuotesPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = await searchParams;
   const admin = await assertQuoteStaffWriter();
   const { data, error } = await admin
     .from("quote_conversations")
@@ -28,6 +33,10 @@ export default async function ManageQuotesPage() {
       activeConversation={null}
       messages={[]}
       hasShopifyAdmin={hasShopifyAdminConfig()}
+      feedback={{
+        error: typeof query.error === "string" ? query.error : undefined,
+        saved: typeof query.saved === "string" ? query.saved : undefined,
+      }}
     />
   );
 }

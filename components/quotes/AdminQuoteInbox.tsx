@@ -6,6 +6,7 @@ import { ArrowLeft, Maximize2 } from "lucide-react";
 import { AdminFeedback } from "@/components/admin/AdminFeedback";
 import { AdminQuoteChatPanel } from "@/components/quotes/AdminQuoteChatPanel";
 import { AdminQuoteListSidebar, type AdminQuoteListItem } from "@/components/quotes/AdminQuoteListSidebar";
+import { AdminDeleteQuoteDialog } from "@/components/quotes/AdminDeleteQuoteDialog";
 import { AdminQuoteOfferDialog } from "@/components/quotes/AdminQuoteOfferDialog";
 import { QUOTE_EMBEDDED_SHELL_CLASS } from "@/lib/quotes/shell-layout";
 import { isServiceQuoteConversation } from "@/lib/quotes/service-slug";
@@ -42,6 +43,7 @@ export function AdminQuoteInbox({
   fullscreenHref,
   showShopLink = true,
   locale = "en",
+  canDeleteConversation = false,
 }: {
   quotes: AdminQuoteListItem[];
   activeConversation: ActiveConversation | null;
@@ -55,6 +57,7 @@ export function AdminQuoteInbox({
   fullscreenHref?: string | null;
   showShopLink?: boolean;
   locale?: QuoteLocale;
+  canDeleteConversation?: boolean;
 }) {
   const activeId = activeConversation?.id ?? null;
   const chatLocale: QuoteLocale = activeConversation?.locale === "es" ? "es" : locale;
@@ -89,6 +92,11 @@ export function AdminQuoteInbox({
   if (listOnly) {
     return (
       <div className={shellClass}>
+        {(feedback?.error || feedback?.saved) && (
+          <div className="shrink-0 px-3 pt-2 lg:px-4">
+            <AdminFeedback error={feedback.error} saved={feedback.saved} />
+          </div>
+        )}
         <div className={rowClass}>
           <div className={sidebarColumnClass}>{sidebar(null, "h-full w-full")}</div>
           <section className="hidden min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center lg:flex">
@@ -161,6 +169,14 @@ export function AdminQuoteInbox({
               customLineVariantConfigured={customLineVariantConfigured}
               redirectBase={listBasePath}
             />
+            {canDeleteConversation ? (
+              <AdminDeleteQuoteDialog
+                conversationId={activeConversation.id}
+                customerName={activeConversation.customer_name}
+                locale={locale}
+                redirectBase={listBasePath}
+              />
+            ) : null}
           </header>
 
           {(feedback?.error || feedback?.saved) && (
