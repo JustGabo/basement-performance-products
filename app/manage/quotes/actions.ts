@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { requireAdmin } from "@/lib/admin/auth";
 import { assertQuoteStaffWriter, quoteStaffRedirectBase } from "@/lib/quotes/staff-access";
 import { sendQuoteReadyEmail } from "@/lib/email/resend";
 import { buildQuoteReadyEmail } from "@/lib/quotes/offer-email";
@@ -312,4 +313,27 @@ export async function markQuoteStaffRead(conversationId: string) {
   revalidatePath("/account/quotes");
   revalidatePath(`/manage/quotes/${conversationId}`);
   revalidatePath(`/account/quotes/${conversationId}`);
+}
+
+export async function deleteQuoteConversation(formData: FormData) {
+  const { admin } = await requireAdmin();
+  const conversationId = String(formData.get("conversation_id") ?? "").trim();
+  const redirectBase = quoteStaffRedirectBase(formData);
+
+  if (!conversationId) {
+    redirect(destination(redirectBase, "error", "Conversation id is required."));
+  }
+
+  const { error } = await admin.from("quote_conversations").delete().eq("id", conversationId);
+
+  if (error) {
+    redirect(destination(`${redirectBase}/${conversationId}`, "error", error.message));
+  }
+
+  revalidatePath("/manage/quotes");
+  revalidatePath("/account/quotes");
+  revalidatePath(`/manage/quotes/${conversationId}`);
+  revalidatePath(`/account/quotes/${conversationId}`);
+  revalidatePath(`/quotes/${conversationId}`);
+  redirect(destination(redirectBase, "saved", "Conversation deleted."));
 }
