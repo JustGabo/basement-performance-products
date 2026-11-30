@@ -3,6 +3,7 @@ import "server-only";
 import { storefrontRequest } from "@/lib/shopify/storefront";
 
 export type HeroSlide = { id: string; src: string; alt: string; objectPosition: string };
+export type InstagramBanner = { id: string; src: string; alt: string; objectPosition: string };
 export type BuildImage = { src: string; alt: string };
 export type BuildGalleryItem = {
   id: string;
@@ -15,6 +16,13 @@ export type BuildGalleryItem = {
   description: string;
   href: string;
   featured: boolean;
+};
+
+export const fallbackInstagramBanner: InstagramBanner = {
+  id: "fallback-track-banner",
+  src: "/images/track-banner.png",
+  alt: "Performance coupe driving on a wet racetrack",
+  objectPosition: "72% center",
 };
 
 export const fallbackHeroSlides: HeroSlide[] = [
@@ -104,6 +112,36 @@ async function getHeroSlides() {
   }
 }
 
+async function getInstagramBanner(): Promise<InstagramBanner | null> {
+  if (process.env.COMMERCE_PROVIDER !== "shopify") return null;
+  try {
+    const data = await storefrontRequest<MetaobjectsQuery>(
+      `
+      query HomepageInstagramBanner($type: String!) {
+        entries: metaobjects(type: $type, first: 5) {
+          nodes { id handle ${mediaFields} }
+        }
+      }
+    `,
+      { type: "homepage_instagram_banner" },
+      { revalidate: 120 },
+    );
+    const node = data.entries.nodes.find((entry) => isEnabled(fieldsByKey(entry).get("active")?.value));
+    if (!node) return null;
+    const fields = fieldsByKey(node);
+    const image = fields.get("image")?.reference?.image;
+    if (!image?.url) return null;
+    return {
+      id: node.id,
+      src: image.url,
+      alt: fields.get("alt_text")?.value || image.altText || fallbackInstagramBanner.alt,
+      objectPosition: fields.get("object_position")?.value || fallbackInstagramBanner.objectPosition,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function getVehicleBuilds(): Promise<BuildGalleryItem[]> {
   if (process.env.COMMERCE_PROVIDER !== "shopify") return fallbackBuildGallery;
   try {
@@ -148,8 +186,20 @@ export async function getVehicleBuild(handle: string) {
   return builds.find((build) => build.handle === handle) ?? null;
 }
 
-export async function getHomepageContent(): Promise<{ heroSlides: HeroSlide[]; buildGallery: BuildGalleryItem[] }> {
-  const [heroSlides, builds] = await Promise.all([getHeroSlides(), getVehicleBuilds()]);
+export async function getHomepageContent(): Promise<{
+  heroSlides: HeroSlide[];
+  buildGallery: BuildGalleryItem[];
+  instagramBanner: InstagramBanner;
+}> {
+  const [heroSlides, builds, shopifyInstagram] = await Promise.all([
+    getHeroSlides(),
+    getVehicleBuilds(),
+    getInstagramBanner(),
+  ]);
   const featuredBuilds = builds.filter((build) => build.featured);
-  return { heroSlides, buildGallery: (featuredBuilds.length ? featuredBuilds : builds).slice(0, 4) };
+  return {
+    heroSlides,
+    buildGallery: (featuredBuilds.length ? featuredBuilds : builds).slice(0, 4),
+    instagramBanner: shopifyInstagram ?? fallbackInstagramBanner,
+  };
 }
