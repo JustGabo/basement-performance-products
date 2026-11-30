@@ -36,6 +36,7 @@ export default async function Home({
         catalogUnavailable={unavailable}
         heroSlides={homepageContent.heroSlides}
         buildGallery={homepageContent.buildGallery}
+        instagramBanner={homepageContent.instagramBanner}
         initialLocale={locale}
       />
     </Suspense>

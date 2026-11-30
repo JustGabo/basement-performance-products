@@ -10,7 +10,7 @@ import { CartDrawer } from "@/components/cart/CartDrawer";
 import { useFavorites } from "@/components/favorites/useFavorites";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { type StoreProduct } from "@/lib/commerce";
-import type { BuildGalleryItem, HeroSlide } from "@/lib/home-content";
+import type { BuildGalleryItem, HeroSlide, InstagramBanner } from "@/lib/home-content";
 import { translations, type Locale } from "@/app/i18n";
 import { LocalShopServiceBanner } from "@/components/home/LocalShopServiceBanner";
 import { ProductCard } from "@/components/shop/ProductCard";
@@ -49,7 +49,21 @@ function LocaleSwitch({ locale, label, onChange }: { locale: Locale; label: stri
   </div>;
 }
 
-export function HomePage({ products, catalogUnavailable = false, heroSlides, buildGallery, initialLocale }: { products: StoreProduct[]; catalogUnavailable?: boolean; heroSlides: HeroSlide[]; buildGallery: BuildGalleryItem[]; initialLocale: Locale }) {
+export function HomePage({
+  products,
+  catalogUnavailable = false,
+  heroSlides,
+  buildGallery,
+  instagramBanner,
+  initialLocale,
+}: {
+  products: StoreProduct[];
+  catalogUnavailable?: boolean;
+  heroSlides: HeroSlide[];
+  buildGallery: BuildGalleryItem[];
+  instagramBanner: InstagramBanner;
+  initialLocale: Locale;
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlLocale = localeFromLangParam(searchParams.get("lang"));
@@ -186,7 +200,15 @@ export function HomePage({ products, catalogUnavailable = false, heroSlides, bui
     <LocalShopServiceBanner locale={locale} copy={t.localShopService} />
 
     <section className="relative mt-6 mb-5 flex min-h-80 items-center overflow-hidden border-y border-foreground/15 text-white max-[700px]:mt-4 max-[700px]:min-h-[350px] max-[700px]:items-end max-[700px]:pb-8" id="about" aria-labelledby="instagram-cta-title">
-      <Image className="object-cover max-[700px]:object-[72%_center]" src="/images/track-banner.png" alt="Performance coupe driving on a wet racetrack" fill sizes="100vw" />
+      <Image
+        className="object-cover"
+        src={instagramBanner.src}
+        alt={instagramBanner.alt}
+        fill
+        sizes="100vw"
+        style={{ objectPosition: instagramBanner.objectPosition }}
+        unoptimized={isShopifyCdnImage(instagramBanner.src)}
+      />
       <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(2,3,3,.95),rgba(2,3,3,.28))] max-[700px]:bg-[linear-gradient(0deg,rgba(2,3,3,.98)_10%,rgba(2,3,3,.65)_75%,rgba(2,3,3,.2))]" />
       <div className={`${shell} relative z-10 grid grid-cols-[1fr_auto] items-end gap-8 max-[700px]:grid-cols-1`}>
         <div className="flex flex-col gap-2">

@@ -26,6 +26,23 @@ Create these fields using the exact keys:
 
 Use `center` for the object position initially. CSS values such as `65% center` are also supported. The storefront displays at most 10 active slides and rotates them every five seconds.
 
+## Instagram / stay-in-the-loop banner
+
+Create a metaobject definition with:
+
+- Name: `Homepage Instagram banner`
+- Type: `homepage_instagram_banner`
+- Storefront access: enabled
+
+| Field | Key | Shopify type | Required |
+| --- | --- | --- | --- |
+| Image | `image` | File (images only) | Yes |
+| Alternative text | `alt_text` | Single line text | No |
+| Object position | `object_position` | Single line text | No |
+| Active | `active` | True or false | Yes |
+
+Add one active entry with the wide background image for the Instagram CTA strip above the footer. Use `center` or `72% center` for `object_position` if you want the same crop as the bundled fallback. If no active entry exists, the storefront keeps `/images/track-banner.png`.
+
 ## Vehicle builds gallery
 
 Create another metaobject definition:
@@ -60,7 +77,7 @@ The merchant manages:
 - Products, collections, media, inventory and pricing in **Products**.
 - Orders, fulfillment, refunds and customers in **Orders** and **Customers**.
 - US and Dominican pricing in **Markets > Catalogs**.
-- Hero slides and vehicle builds in **Content > Metaobjects**.
+- Hero slides, Instagram banner, and vehicle builds in **Content > Metaobjects**.
 
 The former custom `/admin` routes redirect to the official Shopify Admin.
 
