@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
-import { Geist, Oswald } from "next/font/google";
+import { geist, oswald } from "@/lib/fonts";
 import type { ReactNode } from "react";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -15,9 +15,6 @@ import { pwaShortName, pwaThemeColor } from "@/lib/pwa/config";
 import { SiteStructuredData } from "@/components/seo/SiteStructuredData";
 import { defaultOgImage, siteDescription, siteName, siteTagline, siteUrl } from "@/lib/seo";
 import "./globals.css";
-
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),

@@ -1,12 +1,9 @@
 "use client";
 
-import { Geist, Oswald } from "next/font/google";
+import { geist, oswald } from "@/lib/fonts";
 import { useEffect } from "react";
 import { StatusScreen } from "@/components/site/StatusScreen";
 import "./globals.css";
-
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const oswald = Oswald({ variable: "--font-oswald", subsets: ["latin"], weight: ["500", "600", "700"] });
 
 export default function GlobalError({ error, retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
