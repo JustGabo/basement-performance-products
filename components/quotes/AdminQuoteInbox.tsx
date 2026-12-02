@@ -92,6 +92,11 @@ export function AdminQuoteInbox({
   if (listOnly) {
     return (
       <div className={shellClass}>
+        {(feedback?.error || feedback?.saved) && (
+          <div className="shrink-0 px-3 pt-2 lg:px-4">
+            <AdminFeedback error={feedback.error} saved={feedback.saved} />
+          </div>
+        )}
         <div className={rowClass}>
           <div className={sidebarColumnClass}>{sidebar(null, "h-full w-full")}</div>
           <section className="hidden min-h-0 flex-1 flex-col items-center justify-center gap-2 px-6 text-center lg:flex">

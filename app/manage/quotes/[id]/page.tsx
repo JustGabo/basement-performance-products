@@ -49,11 +49,11 @@ export default async function ManageQuoteDetailPage({
       messages={messages}
       hasShopifyAdmin={hasShopifyAdminConfig()}
       customLineVariantConfigured={Boolean(getCustomLineVariantId())}
+      canDeleteConversation
       feedback={{
         error: typeof query.error === "string" ? query.error : undefined,
         saved: typeof query.saved === "string" ? query.saved : undefined,
       }}
-      canDeleteConversation
     />
   );
 }

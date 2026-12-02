@@ -317,11 +317,11 @@ export async function markQuoteStaffRead(conversationId: string) {
 export async function deleteQuoteConversation(formData: FormData) {
   const admin = await assertQuoteStaffWriter();
   const redirectBase = quoteStaffRedirectBase(formData);
-  const conversationId = String(formData.get("conversation_id") ?? "");
+  const conversationId = String(formData.get("conversation_id") ?? "").trim();
   const listReturn = String(formData.get("list_return") ?? redirectBase).trim() || redirectBase;
 
   if (!conversationId) {
-    redirect(destination(redirectBase, "error", "Conversation not found."));
+    redirect(destination(redirectBase, "error", "Conversation id is required."));
   }
 
   const { error } = await admin.from("quote_conversations").delete().eq("id", conversationId);
@@ -333,7 +333,10 @@ export async function deleteQuoteConversation(formData: FormData) {
   revalidatePath("/manage/quotes");
   revalidatePath("/account/quotes");
   revalidatePath("/quotes");
-  revalidatePath(`${redirectBase}`);
+  revalidatePath(redirectBase);
+  revalidatePath(`/manage/quotes/${conversationId}`);
+  revalidatePath(`/account/quotes/${conversationId}`);
+  revalidatePath(`/quotes/${conversationId}`);
   const savedMsg = listReturn.includes("lang=es") ? "Chat eliminado." : "Chat deleted.";
   redirect(destination(listReturn, "saved", savedMsg));
 }
