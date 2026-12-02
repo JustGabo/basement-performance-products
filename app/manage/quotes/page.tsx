@@ -33,6 +33,7 @@ export default async function ManageQuotesPage({
       activeConversation={null}
       messages={[]}
       hasShopifyAdmin={hasShopifyAdminConfig()}
+      canDeleteConversation
       feedback={{
         error: typeof query.error === "string" ? query.error : undefined,
         saved: typeof query.saved === "string" ? query.saved : undefined,

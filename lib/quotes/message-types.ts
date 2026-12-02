@@ -25,6 +25,11 @@ export function canManageOwnQuoteMessage(
   return message.role === "staff";
 }
 
+/** Staff may remove quote offer cards they sent (delete only, no edit). */
+export function canStaffDeleteOfferMessage(message: QuoteMessage, perspective: QuoteThreadPerspective) {
+  return perspective === "staff" && message.message_type === "offer" && message.role === "staff";
+}
+
 /** @deprecated use canManageOwnQuoteMessage */
 export const canDeleteOwnQuoteMessage = canManageOwnQuoteMessage;
 

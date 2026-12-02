@@ -10,6 +10,7 @@ import {
   type AdminInboxTab,
 } from "@/lib/quotes/admin-inbox-filter";
 import type { QuoteLocale } from "@/lib/quotes/copy";
+import { AdminQuoteListItemMenu } from "@/components/quotes/AdminQuoteListItemMenu";
 import { QuoteUnreadDot } from "@/components/quotes/QuoteUnreadDot";
 
 export type AdminQuoteListItem = {
@@ -49,6 +50,7 @@ export function AdminQuoteListSidebar({
   className,
   locale = "en",
   showInboxTabs = true,
+  canDeleteConversation = false,
 }: {
   quotes: AdminQuoteListItem[];
   activeId: string | null;
@@ -57,6 +59,7 @@ export function AdminQuoteListSidebar({
   className?: string;
   locale?: QuoteLocale;
   showInboxTabs?: boolean;
+  canDeleteConversation?: boolean;
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -72,12 +75,21 @@ export function AdminQuoteListSidebar({
     router.replace(query ? `${basePath}?${query}` : basePath, { scroll: false });
   };
 
-  const hrefForQuote = (quoteId: string) => {
+  const listQueryParams = () => {
     const params = new URLSearchParams();
     if (tab !== "pending") params.set("tab", tab);
     const lang = searchParams.get("lang");
     if (lang === "es") params.set("lang", "es");
-    const query = params.toString();
+    return params;
+  };
+
+  const listReturnUrl = () => {
+    const query = listQueryParams().toString();
+    return query ? `${basePath}?${query}` : basePath;
+  };
+
+  const hrefForQuote = (quoteId: string) => {
+    const query = listQueryParams().toString();
     return query ? `${basePath}/${quoteId}?${query}` : `${basePath}/${quoteId}`;
   };
 
@@ -133,24 +145,37 @@ export function AdminQuoteListSidebar({
           filtered.map((quote) => {
             const active = activeId === quote.id;
             return (
-              <Link
+              <div
                 key={quote.id}
-                className={`flex flex-col gap-0.5 border-b border-foreground/8 px-4 py-3.5 transition ${
+                className={`flex items-stretch border-b border-foreground/8 transition ${
                   active
                     ? "border-l-[3px] border-l-brand bg-brand/10"
                     : "border-l-[3px] border-l-transparent hover:bg-panel/60"
                 }`}
-                href={hrefForQuote(quote.id)}
               >
-                <span className="flex items-start gap-2">
-                  <span className="line-clamp-2 min-w-0 flex-1 text-[11px] font-bold leading-4 uppercase">
-                    {quote.product_name}
+                <Link className="flex min-w-0 flex-1 flex-col gap-0.5 px-4 py-3.5" href={hrefForQuote(quote.id)}>
+                  <span className="flex items-start gap-2">
+                    <span className="line-clamp-2 min-w-0 flex-1 text-[11px] font-bold leading-4 uppercase">
+                      {quote.product_name}
+                    </span>
+                    {quote.unread ? <QuoteUnreadDot className="mt-1" /> : null}
                   </span>
-                  {quote.unread ? <QuoteUnreadDot className="mt-1" /> : null}
-                </span>
-                <span className="truncate text-[10px] text-foreground/45">{quote.customer_name}</span>
-                <span className="text-[10px] text-foreground/40">{statusLabel(quote.status, locale)}</span>
-              </Link>
+                  <span className="truncate text-[10px] text-foreground/45">{quote.customer_name}</span>
+                  <span className="text-[10px] text-foreground/40">{statusLabel(quote.status, locale)}</span>
+                </Link>
+                {canDeleteConversation ? (
+                  <div className="flex shrink-0 items-start pr-2 pt-3" onClick={(event) => event.stopPropagation()}>
+                    <AdminQuoteListItemMenu
+                      conversationId={quote.id}
+                      productName={quote.product_name}
+                      customerName={quote.customer_name}
+                      locale={locale}
+                      redirectBase={basePath}
+                      listReturnUrl={listReturnUrl()}
+                    />
+                  </div>
+                ) : null}
+              </div>
             );
           })
         )}

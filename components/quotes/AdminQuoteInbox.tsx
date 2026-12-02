@@ -6,7 +6,6 @@ import { ArrowLeft, Maximize2 } from "lucide-react";
 import { AdminFeedback } from "@/components/admin/AdminFeedback";
 import { AdminQuoteChatPanel } from "@/components/quotes/AdminQuoteChatPanel";
 import { AdminQuoteListSidebar, type AdminQuoteListItem } from "@/components/quotes/AdminQuoteListSidebar";
-import { AdminDeleteQuoteDialog } from "@/components/quotes/AdminDeleteQuoteDialog";
 import { AdminQuoteOfferDialog } from "@/components/quotes/AdminQuoteOfferDialog";
 import { QUOTE_EMBEDDED_SHELL_CLASS } from "@/lib/quotes/shell-layout";
 import { isServiceQuoteConversation } from "@/lib/quotes/service-slug";
@@ -85,6 +84,7 @@ export function AdminQuoteInbox({
         basePath={listBasePath}
         className={className}
         locale={locale}
+        canDeleteConversation={canDeleteConversation}
       />
     </Suspense>
   );
@@ -169,14 +169,6 @@ export function AdminQuoteInbox({
               customLineVariantConfigured={customLineVariantConfigured}
               redirectBase={listBasePath}
             />
-            {canDeleteConversation ? (
-              <AdminDeleteQuoteDialog
-                conversationId={activeConversation.id}
-                customerName={activeConversation.customer_name}
-                locale={locale}
-                redirectBase={listBasePath}
-              />
-            ) : null}
           </header>
 
           {(feedback?.error || feedback?.saved) && (
