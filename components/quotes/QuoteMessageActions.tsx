@@ -40,6 +40,7 @@ export function QuoteMessageActions({
   menuSide = "left",
   onEdit,
   onDelete,
+  allowEdit = true,
 }: {
   messageId: string;
   body: string;
@@ -47,6 +48,7 @@ export function QuoteMessageActions({
   disabled?: boolean;
   editing?: boolean;
   deleting?: boolean;
+  allowEdit?: boolean;
   /** Portal menu opens toward the chat center (avoids clipping in the scroll pane). */
   menuSide?: "top" | "right" | "bottom" | "left";
   onEdit: (messageId: string, nextBody: string) => void | Promise<void>;
@@ -107,15 +109,17 @@ export function QuoteMessageActions({
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent side={menuSide} align="start" collisionPadding={12}>
-          <DropdownMenuItem
-            onSelect={(event) => {
-              event.preventDefault();
-              openEdit();
-            }}
-          >
-            <Pencil size={15} aria-hidden />
-            {labels.edit}
-          </DropdownMenuItem>
+          {allowEdit ? (
+            <DropdownMenuItem
+              onSelect={(event) => {
+                event.preventDefault();
+                openEdit();
+              }}
+            >
+              <Pencil size={15} aria-hidden />
+              {labels.edit}
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem
             variant="destructive"
             onSelect={(event) => {

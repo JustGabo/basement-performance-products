@@ -53,6 +53,7 @@ export default async function ManageQuoteDetailPage({
         error: typeof query.error === "string" ? query.error : undefined,
         saved: typeof query.saved === "string" ? query.saved : undefined,
       }}
+      canDeleteConversation
     />
   );
 }

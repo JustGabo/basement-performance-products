@@ -28,6 +28,7 @@ export default async function ManageQuotesPage() {
       activeConversation={null}
       messages={[]}
       hasShopifyAdmin={hasShopifyAdminConfig()}
+      canDeleteConversation
     />
   );
 }

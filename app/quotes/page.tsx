@@ -38,6 +38,7 @@ export default async function QuotesIndexPage({
         listBasePath="/quotes"
         backHref={locale === "es" ? "/quotes?lang=es" : "/quotes"}
         showShopLink
+        canDeleteConversation
       />
     );
   }

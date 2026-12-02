@@ -42,6 +42,7 @@ export function AdminQuoteInbox({
   fullscreenHref,
   showShopLink = true,
   locale = "en",
+  canDeleteConversation = false,
 }: {
   quotes: AdminQuoteListItem[];
   activeConversation: ActiveConversation | null;
@@ -55,6 +56,7 @@ export function AdminQuoteInbox({
   fullscreenHref?: string | null;
   showShopLink?: boolean;
   locale?: QuoteLocale;
+  canDeleteConversation?: boolean;
 }) {
   const activeId = activeConversation?.id ?? null;
   const chatLocale: QuoteLocale = activeConversation?.locale === "es" ? "es" : locale;
@@ -82,6 +84,7 @@ export function AdminQuoteInbox({
         basePath={listBasePath}
         className={className}
         locale={locale}
+        canDeleteConversation={canDeleteConversation}
       />
     </Suspense>
   );

@@ -328,10 +328,11 @@ export async function sendCustomerMessage(
   });
 }
 
-async function loadOwnQuoteTextMessage(input: {
+async function loadQuoteMessageForMutation(input: {
   conversationId: string;
   messageId: string;
   asRole: "customer" | "staff";
+  mode: "edit" | "delete";
 }) {
   const { data: message, error: loadError } = await admin()
     .from("quote_messages")
@@ -343,6 +344,12 @@ async function loadOwnQuoteTextMessage(input: {
   if (loadError) throw new Error(loadError.message);
   if (!message) {
     throw new Error("Message not found.");
+  }
+  if (message.message_type === "offer") {
+    if (input.mode !== "delete" || input.asRole !== "staff" || message.role !== "staff") {
+      throw new Error("This message cannot be changed.");
+    }
+    return message;
   }
   if (message.message_type !== "text") {
     throw new Error("This message cannot be changed.");
@@ -359,7 +366,7 @@ export async function deleteOwnQuoteTextMessage(input: {
   messageId: string;
   asRole: "customer" | "staff";
 }) {
-  await loadOwnQuoteTextMessage(input);
+  await loadQuoteMessageForMutation({ ...input, mode: "delete" });
 
   const { error: deleteError } = await admin()
     .from("quote_messages")
@@ -377,7 +384,7 @@ export async function updateOwnQuoteTextMessage(input: {
   asRole: "customer" | "staff";
   body: string;
 }) {
-  const existing = await loadOwnQuoteTextMessage(input);
+  const existing = await loadQuoteMessageForMutation({ ...input, mode: "edit" });
   const trimmed = input.body.trim();
   if (!trimmed) {
     throw new Error("Message is required.");

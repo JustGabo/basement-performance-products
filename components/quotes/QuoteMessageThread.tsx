@@ -10,6 +10,7 @@ import {
 import type { QuoteLocale } from "@/lib/quotes/copy";
 import {
   canManageOwnQuoteMessage,
+  canStaffDeleteOfferMessage,
   dayKey,
   formatDayLabel,
   formatMessageTime,
@@ -122,7 +123,8 @@ export function QuoteMessageThread({
   const nodes = useMemo(() => {
     let lastDay = "";
     const list: ReactNode[] = [];
-    const canMutate = Boolean(actionLabels && onEditMessage && onDeleteMessage);
+    const canMutateText = Boolean(actionLabels && onEditMessage && onDeleteMessage);
+    const canDeleteOnly = Boolean(actionLabels && onDeleteMessage);
 
     for (const message of messages) {
       const currentDay = dayKey(message.created_at);
@@ -144,23 +146,46 @@ export function QuoteMessageThread({
 
       let bubble: ReactNode;
       if (message.message_type === "offer" && message.payload) {
+        const offerDeletable =
+          canDeleteOnly && canStaffDeleteOfferMessage(message, perspective) && onDeleteMessage;
         bubble = (
-          <div className={`w-full max-w-md ${outgoing ? "ml-auto" : ""}`}>
-            <QuoteOfferCard
-              locale={locale}
-              payload={message.payload as {
-                productName: string;
-                quantity: number;
-                unitPriceCents: number;
-                shippingCents: number;
-                totalCents: number;
-                currency: string;
-                invoiceUrl: string;
-              }}
-            />
-            <div className={`mt-1 flex ${outgoing ? "justify-end" : "justify-start"} px-1`}>
-              <BubbleTime iso={message.created_at} locale={locale} />
+          <div
+            className={`flex w-full max-w-md items-start gap-0.5 ${outgoing ? "ml-auto flex-row-reverse" : "mr-auto"}`}
+          >
+            <div className="min-w-0 flex-1">
+              <QuoteOfferCard
+                locale={locale}
+                payload={message.payload as {
+                  productName: string;
+                  quantity: number;
+                  unitPriceCents: number;
+                  shippingCents: number;
+                  totalCents: number;
+                  currency: string;
+                  invoiceUrl: string;
+                }}
+              />
+              <div className={`mt-1 flex ${outgoing ? "justify-end" : "justify-start"} px-1`}>
+                <BubbleTime iso={message.created_at} locale={locale} />
+              </div>
             </div>
+            {offerDeletable && actionLabels ? (
+              <QuoteMessageActions
+                messageId={message.id}
+                body={message.body}
+                labels={actionLabels}
+                allowEdit={false}
+                menuSide={outgoing ? "left" : "right"}
+                editing={editingMessageId === message.id}
+                deleting={deletingMessageId === message.id}
+                disabled={
+                  (editingMessageId !== null && editingMessageId !== message.id) ||
+                  (deletingMessageId !== null && deletingMessageId !== message.id)
+                }
+                onEdit={onEditMessage ?? (async () => undefined)}
+                onDelete={onDeleteMessage}
+              />
+            ) : null}
           </div>
         );
       } else if (intakePayload) {
@@ -174,8 +199,7 @@ export function QuoteMessageThread({
         );
       } else {
         const pending = isPendingQuoteMessage(message);
-        const manageable =
-          canMutate && canManageOwnQuoteMessage(message, perspective, { pending });
+        const manageable = canMutateText && canManageOwnQuoteMessage(message, perspective, { pending });
         bubble = (
           <div
             className={`flex max-w-[min(100%,32rem)] items-center gap-0.5 ${outgoing ? "ml-auto flex-row-reverse" : "mr-auto"}`}
